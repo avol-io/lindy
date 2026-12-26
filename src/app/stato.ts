@@ -1,0 +1,611 @@
+// Stato dell'app, azioni e sincronizzazione. Le regole stanno in lib/model.ts e lib/timeline.ts.
+import { useMemo } from 'react';
+import { create } from 'zustand';
+import i18n, { linguaAttuale, useTesti } from '../i18n';
+import { chiave } from '../lib/build-info';
+import {
+  connect,
+  connected,
+  disconnect,
+  readRemote,
+  remembered,
+  writeRemote,
+} from '../lib/drive/google';
+import {
+  merge,
+  newId,
+  newParte,
+  resolve,
+  same,
+  sanitize,
+  seed,
+  usedIn,
+  type Blocco,
+  type Brano,
+  type Db,
+  type Doc,
+  type Elementi,
+  type Lingua,
+  type Passo,
+  type Sequenza,
+  type Sezione,
+  type Tipo,
+  type TipoParte,
+  type Treno,
+} from '../lib/model';
+import { segnala } from '../lib/non-salvato';
+import '../lib/preferenze';
+import * as T from '../lib/timeline';
+
+export const VISTE = ['sequenze', 'blocchi', 'passi', 'novita'] as const;
+export type Vista = (typeof VISTE)[number];
+type Apribile = 'sequenze' | 'blocchi';
+
+export interface Ui {
+  /** Blocchetto toccato, e se si inserisce prima di lui. */
+  sel: string | null;
+  prima: boolean;
+  /** Buco toccato. */
+  punto: T.Punto | null;
+  filtro: string;
+  altri: boolean;
+  chiuso: boolean;
+  cerca: string;
+  cat: string;
+  recap: boolean;
+  video: string | null;
+}
+export type Finestra =
+  | { tipo: 'nuova' | 'struttura' | 'ripasso' | 'categorie' | 'impostazioni' }
+  | { tipo: 'dettagli'; seleziona?: boolean }
+  | { tipo: 'passo'; id: string | null };
+
+interface Stato {
+  D: Doc;
+  /** Ci sono modifiche non ancora su Drive. */
+  pending: boolean;
+  view: Vista;
+  /** Ultima sequenza e ultimo blocco aperti. */
+  cur: Record<Apribile, string | null>;
+  undo: { id: string; prima: Sequenza | Blocco }[];
+  ui: Ui;
+  dlg: Finestra | null;
+  busy: boolean;
+  /** Codice dell'ultimo errore (drive.errori in i18n). */
+  note: string | null;
+  collegato: boolean;
+  ricordato: boolean;
+  /** Cambia quando il punto di lavoro va portato sullo schermo. */
+  mostra: number;
+}
+
+// ---------- Copia sul dispositivo ----------
+const KEY = chiave('data');
+const APERTI = KEY + '.aperti';
+
+// Copia di sicurezza prima di passare al nuovo formato.
+function copiaV1(doc: unknown, dove: 'dispositivo' | 'drive') {
+  if ((doc as { v?: number } | null)?.v !== 1) return;
+  const k = `${KEY}.v1.${dove}`;
+  try {
+    if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(doc));
+  } catch {
+    /* spazio finito */
+  }
+}
+function readLocal(): Pick<Stato, 'D' | 'pending'> {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (s) {
+      copiaV1(s.doc, 'dispositivo');
+      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v === 1 };
+    }
+  } catch {
+    /* illeggibile: si riparte dall'esempio */
+  }
+  return { D: seed(linguaAttuale()), pending: true };
+}
+function leggiAperti(): Stato['cur'] {
+  try {
+    const a = JSON.parse(localStorage.getItem(APERTI) ?? 'null');
+    return { sequenze: a?.sequenze ?? null, blocchi: a?.blocchi ?? null };
+  } catch {
+    return { sequenze: null, blocchi: null };
+  }
+}
+function persist() {
+  const { D, pending } = get();
+  let riuscito = true;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ doc: D, pending }));
+  } catch {
+    riuscito = false;
+    set({ note: 'memoria' });
+  }
+  segnala('memoria', !riuscito && pending);
+}
+
+const iniziale = (): Stato => ({
+  ...readLocal(),
+  view: 'sequenze',
+  cur: leggiAperti(),
+  undo: [],
+  ui: {
+    sel: null,
+    prima: false,
+    punto: null,
+    filtro: '',
+    altri: false,
+    chiuso: false,
+    cerca: '',
+    cat: '',
+    recap: true,
+    video: null,
+  },
+  dlg: null,
+  busy: false,
+  note: null,
+  collegato: connected(),
+  ricordato: remembered(),
+  mostra: 0,
+});
+
+export const useApp = create<Stato>()(iniziale);
+const get = useApp.getState;
+const set = useApp.setState;
+
+// ---------- Contesto ----------
+const aperto = (s: Pick<Stato, 'D' | 'view' | 'cur'>) => {
+  if (s.view !== 'sequenze' && s.view !== 'blocchi') return undefined;
+  const lista: (Sequenza | Blocco)[] = s.D[s.view];
+  return lista.find((x) => x.id === s.cur[s.view as Apribile]) ?? lista[0];
+};
+
+/** La sequenza o il blocco aperto, con disposizione calcolata e punto d'inserimento. */
+export interface Contesto {
+  db: Db;
+  o: Sequenza | Blocco;
+  blocco: boolean;
+  seq: Treno;
+  L: T.Disposizione;
+  sel: string | null;
+  dove: T.Punto | null;
+  annullabile: boolean;
+}
+function contesto(
+  s: Pick<Stato, 'D' | 'view' | 'cur' | 'ui' | 'undo'>,
+  lingua: Lingua,
+): Contesto | null {
+  const o = aperto(s);
+  if (!o) return null;
+  const db = resolve(s.D, lingua);
+  const blocco = !('sezioni' in o);
+  const seq = 'sezioni' in o ? o : T.comeSequenza(db, o);
+  const L = T.layout(db, seq);
+  const sel = L.items.some((i) => i.id === s.ui.sel) ? s.ui.sel : null;
+  return {
+    db,
+    o,
+    blocco,
+    seq,
+    L,
+    sel,
+    dove: T.punto(L, { ...s.ui, sel }),
+    annullabile: s.undo.some((u) => u.id === o.id),
+  };
+}
+export function useContesto(): Contesto | null {
+  const { lingua } = useTesti();
+  const D = useApp((s) => s.D);
+  const view = useApp((s) => s.view);
+  const cur = useApp((s) => s.cur);
+  const ui = useApp((s) => s.ui);
+  const undo = useApp((s) => s.undo);
+  return useMemo(
+    () => contesto({ D, view, cur, ui, undo }, lingua),
+    [D, view, cur, ui, undo, lingua],
+  );
+}
+export function useDb(): Db {
+  const { lingua } = useTesti();
+  const D = useApp((s) => s.D);
+  return useMemo(() => resolve(D, lingua), [D, lingua]);
+}
+/** Per le azioni e il trascinamento, fuori dal disegno. */
+export const contestoAttuale = () => contesto(get(), linguaAttuale());
+const db = () => resolve(get().D, linguaAttuale());
+
+// Ricorda che cosa è aperto, anche quando è stato scelto il primo della lista.
+useApp.subscribe((s, prima) => {
+  if (s.D === prima.D && s.view === prima.view && s.cur === prima.cur) return;
+  ricordaAperto();
+});
+function ricordaAperto() {
+  const s = get();
+  const o = aperto(s);
+  if (o && s.cur[s.view as Apribile] !== o.id)
+    return set({ cur: { ...s.cur, [s.view]: o.id } });
+  try {
+    localStorage.setItem(APERTI, JSON.stringify(s.cur));
+  } catch {
+    /* solo una comodità */
+  }
+}
+
+// ---------- Modifiche ----------
+export const cambiaUi = (p: Partial<Ui>) => set({ ui: { ...get().ui, ...p } });
+const NULLA = { sel: null, prima: false, punto: null };
+const nulla = () => cambiaUi(NULLA);
+const mostraPunto = () => set({ mostra: get().mostra + 1 });
+
+let rev = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+function changed() {
+  rev++;
+  set({ pending: true });
+  persist();
+  statoDrive();
+  clearTimeout(timer);
+  timer = setTimeout(() => void sync(), 1200);
+}
+// Sempre più recente di ciò che sostituisce, anche se l'orologio di un dispositivo è indietro.
+function ora(kind: Tipo, id: string) {
+  const { D } = get();
+  const lista: { id: string; upd: number }[] = D[kind];
+  const upd = lista.find((x) => x.id === id)?.upd || 0;
+  return Math.max(Date.now(), upd + 1, (D.tomb[id] || 0) + 1);
+}
+function salva<K extends Tipo>(kind: K, o: Omit<Elementi[K], 'upd'>) {
+  const { D } = get();
+  const n = { ...o, upd: ora(kind, o.id) } as Elementi[K];
+  const lista = D[kind] as Elementi[K][];
+  const nuova = lista.some((x) => x.id === o.id)
+    ? lista.map((x) => (x.id === o.id ? n : x))
+    : [...lista, n];
+  set({ D: { ...D, [kind]: nuova } });
+  changed();
+}
+function remove(kind: Tipo, id: string) {
+  const { D } = get();
+  const t = ora(kind, id);
+  const lista: { id: string }[] = D[kind];
+  set({
+    D: {
+      ...D,
+      [kind]: lista.filter((x) => x.id !== id),
+      tomb: { ...D.tomb, [id]: t },
+    },
+  });
+  changed();
+}
+
+// Applica una modifica alla sequenza o al blocco aperto, annullabile.
+function change(f: (seq: Treno, db: Db) => void) {
+  const c = contestoAttuale();
+  if (!c) return;
+  const prima = structuredClone(c.o);
+  set({ undo: [...get().undo, { id: c.o.id, prima }].slice(-50) });
+  if ('sezioni' in c.o) {
+    const seq = structuredClone(c.o);
+    f(seq, c.db);
+    return salva('sequenze', seq);
+  }
+  f(c.seq, c.db);
+  const r = T.daSequenza(c.seq);
+  const { sel } = get().ui;
+  const i = sel ? r.ids.indexOf(sel) : -1;
+  cambiaUi({ sel: i < 0 ? null : `n${i}`, punto: null });
+  salva('blocchi', { ...c.o, items: r.items });
+}
+const sezioni = (f: (l: Sezione[]) => void) => change((s) => f(s.sezioni));
+
+export const apri = (dlg: Finestra) => set({ dlg });
+export const chiudi = () => set({ dlg: null });
+
+// ---------- Navigazione ----------
+export function vai(view: Vista) {
+  cambiaUi({ ...NULLA, video: null });
+  set({ view });
+  history.replaceState(null, '', '#' + view);
+  scrollTo(0, 0);
+}
+export function scegliAperto(id: string) {
+  const { cur, view } = get();
+  set({ cur: { ...cur, [view]: id } });
+  nulla();
+}
+function mostraNuovo(kind: Apribile, id: string) {
+  set({ cur: { ...get().cur, [kind]: id } });
+  nulla();
+}
+
+// ---------- Trenino ----------
+export const trenino = {
+  scegli(id: string) {
+    const via = contestoAttuale()?.sel === id;
+    cambiaUi({ ...NULLA, sel: via ? null : id });
+    mostraPunto();
+  },
+  deseleziona: nulla,
+  buco(punto: T.Punto) {
+    cambiaUi({ ...NULLA, punto, chiuso: false });
+    mostraPunto();
+  },
+  fondo() {
+    nulla();
+    mostraPunto();
+  },
+  aggiungi(ref: string) {
+    const c = contestoAttuale();
+    if (!c?.dove) return;
+    const { dove, blocco, sel } = c;
+    const preciso = sel || get().ui.punto;
+    change((s, db) => {
+      const id = T.inserisci(db, s, dove, ref);
+      nulla();
+      if (!preciso) return;
+      if (blocco) return cambiaUi({ sel: id });
+      // Si continua da dove si stava inserendo, finché in quel punto c'è un buco.
+      const L = T.layout(db, s);
+      const p = T.punto(L, { sel: id });
+      const fr = L.frasi.find((f) => f.id === p?.fid);
+      if (p && fr?.buchi.some((x) => x.t === p.t)) cambiaUi({ punto: p });
+    });
+    mostraPunto();
+  },
+  sposta(id: string, dir: 1 | -1) {
+    change((s, db) => T.sposta(db, s, id, dir));
+    mostraPunto();
+  },
+  /** `dur` 0 torna alla durata del passo. */
+  durata: (id: string, dur: number) =>
+    change((s, db) => T.cambiaDurata(db, s, id, dur)),
+  separa: (id: string) =>
+    change((s, db) => {
+      T.separa(db, s, id);
+      nulla();
+    }),
+  togli(id: string) {
+    const c = contestoAttuale();
+    const it = c?.L.items.find((i) => i.id === id);
+    if (!c || !it) return;
+    change((s) => {
+      T.togli(s, id);
+      nulla();
+    });
+    if (c.blocco) return;
+    // Il buco appena nato resta scelto, se c'è davvero.
+    const fr = contestoAttuale()?.L.frasi.find((f) => f.id === it.fr.id);
+    if (fr?.buchi.some((x) => x.t <= it.t && it.t < x.t + x.len))
+      cambiaUi({ punto: { fid: fr.id, t: it.t } });
+  },
+  compatta: (fid: string) =>
+    change((s, db) => {
+      T.compatta(db, s, fid);
+      nulla();
+    }),
+  trascina: (id: string, dove: T.Punto) =>
+    change((s, db) => {
+      T.trascina(db, s, id, dove);
+      nulla();
+    }),
+  annulla() {
+    const { undo, view } = get();
+    const o = aperto(get());
+    const i = undo.findLastIndex((u) => u.id === o?.id);
+    if (i < 0) return;
+    const { prima } = undo[i];
+    set({ undo: undo.filter((_, n) => n !== i) });
+    nulla();
+    salva(view as Apribile, prima);
+  },
+};
+
+// ---------- Struttura ----------
+export const struttura = {
+  /** Senza `i` aggiunge all'ultima sezione. */
+  aggiungiParte: (tipo: TipoParte, i?: number) =>
+    sezioni((l) => {
+      if (!l.length)
+        l.push({
+          id: newId('sezione'),
+          nome: i18n.t('sequenze.sezioneNuova'),
+          parti: [],
+        });
+      (i === undefined ? l.at(-1)! : l[i]).parti.push(newParte(tipo));
+    }),
+  togliParte: (i: number, j: number) => sezioni((l) => l[i].parti.splice(j, 1)),
+  aggiungiSezione: () =>
+    sezioni((l) =>
+      l.push({
+        id: newId('sezione'),
+        nome: i18n.t('struttura.nuovaSezione'),
+        parti: [],
+      }),
+    ),
+  togliSezione: (i: number) => sezioni((l) => l.splice(i, 1)),
+  spostaSezione: (i: number, dir: 1 | -1) =>
+    sezioni((l) => l.splice(i + dir, 0, ...l.splice(i, 1))),
+  rinomina: (i: number, nome: string) =>
+    sezioni((l) => {
+      l[i].nome = nome;
+    }),
+};
+
+// ---------- Sequenze e blocchi ----------
+export const elementi = {
+  nuovo() {
+    const { view, D } = get();
+    if (view === 'sequenze') return apri({ tipo: 'nuova' });
+    const id = newId('blocchi');
+    const nome = i18n.t('blocchi.nomeNuovo', { n: D.blocchi.length + 1 });
+    salva('blocchi', { id, nome, items: [] });
+    mostraNuovo('blocchi', id);
+    apri({ tipo: 'dettagli', seleziona: true });
+  },
+  creaSequenza(nome: string, tipo: TipoParte) {
+    const id = newId('sequenze');
+    salva('sequenze', {
+      id,
+      nome,
+      brano: { titolo: '', link: '', bpm: '' },
+      sezioni: [
+        {
+          id: newId('sezione'),
+          nome: i18n.t('sequenze.sezioneNuova'),
+          parti: [newParte(tipo)],
+        },
+      ],
+    });
+    mostraNuovo('sequenze', id);
+    chiudi();
+  },
+  salvaDettagli(nome: string, brano: Brano) {
+    const o = aperto(get());
+    if (!o) return;
+    if ('sezioni' in o) salva('sequenze', { ...o, nome, brano });
+    else salva('blocchi', { ...o, nome });
+    chiudi();
+  },
+  duplica() {
+    const o = aperto(get());
+    if (!o) return;
+    const kind = get().view as Apribile;
+    const id = newId(kind);
+    const nome = i18n.t('sequenze.copia', { nome: o.nome });
+    salva(kind, { ...structuredClone(o), id, nome });
+    mostraNuovo(kind, id);
+    chiudi();
+  },
+  elimina() {
+    const o = aperto(get());
+    if (!o) return;
+    const { view, cur } = get();
+    set({ cur: { ...cur, [view]: null } });
+    remove(view as Apribile, o.id);
+    nulla();
+    chiudi();
+  },
+};
+
+// ---------- Passi e categorie ----------
+export const passi = {
+  salva(passo: Omit<Passo, 'upd'>) {
+    salva('passi', passo);
+    chiudi();
+  },
+  /** Elimina un passo dell'utente, o riporta un default all'originale. */
+  togli(id: string) {
+    remove('passi', id);
+    chiudi();
+  },
+};
+export const categorie = {
+  /** Restituisce l'id, anche di una categoria che c'è già. */
+  nuova(nome: string): string {
+    const c = db().categorie.find(
+      (x) => x.nome.toLowerCase() === nome.toLowerCase(),
+    );
+    if (c) return c.id;
+    const id = newId('categorie');
+    salva('categorie', { id, nome });
+    return id;
+  },
+  rinomina(id: string, nome: string) {
+    const c = db().categorie.find((x) => x.id === id);
+    if (c) salva('categorie', { ...c, nome });
+  },
+  elimina(id: string) {
+    if (db().passi.some((s) => s.cat === id)) return;
+    remove('categorie', id);
+    if (get().ui.cat === id) cambiaUi({ cat: '' });
+  },
+};
+/** Messaggio se l'elemento è usato e quindi non si può eliminare. */
+export function usoDi(id: string): string {
+  const nomi = usedIn(db(), id);
+  return nomi.length ? i18n.t('passi.usatoIn', { nomi: nomi.join(', ') }) : '';
+}
+
+// ---------- Google Drive ----------
+const statoDrive = () =>
+  set({ collegato: connected(), ricordato: remembered() });
+function fail(e: unknown) {
+  console.error(e);
+  set({ note: (e as { code?: string })?.code || 'altro' });
+  statoDrive();
+}
+let again = false;
+export async function sync(): Promise<void> {
+  if (!connected()) return statoDrive();
+  if (get().busy) {
+    again = true;
+    return;
+  }
+  set({ busy: true, note: null });
+  statoDrive();
+  try {
+    const remote = await readRemote();
+    // I dati possono essere cambiati durante la lettura: si unisce sempre la versione attuale.
+    if (remote.doc) {
+      copiaV1(remote.doc, 'drive');
+      const D = merge(get().D, sanitize(remote.doc));
+      if (!same(D, get().D)) set({ D });
+    }
+    const at = rev;
+    // Senza id il file del canale non c'è: si crea, anche se i dati sono uguali a quelli letti.
+    if (!remote.id || !same(get().D, remote.doc))
+      await writeRemote(remote.id, get().D);
+    if (at === rev) set({ pending: false });
+    persist();
+  } catch (e) {
+    fail(e);
+  }
+  set({ busy: false });
+  statoDrive();
+  if (again) {
+    again = false;
+    void sync();
+  }
+}
+export const drive = {
+  collegaOEsci() {
+    if (connected()) {
+      disconnect();
+      return statoDrive();
+    }
+    connect().then(() => {
+      set({ note: null });
+      void sync();
+    }, fail);
+  },
+  riprova: () => (connected() ? void sync() : drive.collegaOEsci()),
+};
+
+// ---------- Avvio ----------
+function daIndirizzo() {
+  const h = location.hash.slice(1) as Vista;
+  if (VISTE.includes(h)) set({ view: h });
+}
+/** Una volta sola, da main.tsx. */
+export function avvia() {
+  daIndirizzo();
+  ricordaAperto();
+  persist();
+  addEventListener('hashchange', () => {
+    daIndirizzo();
+    nulla();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void sync();
+  });
+  addEventListener('online', () => void sync());
+  void sync();
+}
+
+/** Per le prove: rilegge tutto dalla copia sul dispositivo. */
+export function ripartiDaCapo() {
+  clearTimeout(timer);
+  segnala('memoria', false);
+  set(iniziale(), true);
+}

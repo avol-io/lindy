@@ -1,0 +1,152 @@
+@layer components {
+  .foglio {
+    position: fixed;
+    inset: auto 0 calc(var(--nav) + var(--safe));
+    z-index: 4;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -6px 24px #2a1b3d24;
+    padding: 6px 14px 8px;
+    display: grid;
+    gap: 4px;
+    max-width: 980px;
+    margin-inline: auto;
+    max-height: 62vh;
+    overflow-y: auto;
+  }
+  .foglio .testa p {
+    line-height: 1.2;
+  }
+  .foglio .icona {
+    min-height: 40px;
+    width: 40px;
+  }
+  .scelto {
+    display: grid;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .azioni {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+  }
+  .azioni button {
+    flex: none;
+    font-size: 14px;
+    padding-inline: 11px;
+  }
+  .azioni .icona {
+    padding: 0;
+    font-size: 18px;
+  }
+  .durata {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    background: var(--tenue);
+    border-radius: 12px;
+  }
+  .durata b {
+    min-width: 24px;
+    text-align: center;
+  }
+  .avviso {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--warn);
+  }
+  .avviso.bad {
+    color: var(--bad);
+  }
+  .filtri {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    flex: none;
+  }
+  .filtri button {
+    min-height: 36px;
+    padding: 2px 12px;
+    font-size: 14px;
+    border-radius: 99px;
+    flex: none;
+  }
+  .filtri [aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--su-ink);
+  }
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px;
+    scrollbar-width: thin;
+  }
+  .chip {
+    text-align: left;
+    display: grid;
+    gap: 1px;
+    align-content: center;
+    background: var(--f, var(--card));
+    border: 1.5px solid var(--b, var(--line));
+    padding: 5px 12px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+    min-height: 46px;
+    flex: none;
+  }
+  .chip em {
+    white-space: normal;
+    width: max-content;
+    max-width: 220px;
+  }
+  .chip span {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .chip em {
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--bad);
+  }
+  .chip.unk em {
+    color: var(--warn);
+  }
+  .chip.f-chiude span {
+    color: var(--ok);
+    font-weight: 750;
+  }
+  .chip.f-chiude span::before {
+    content: '✓ ';
+  }
+  .chip.f-oltre {
+    border-style: dashed;
+  }
+  .chip.f-oltre span {
+    color: var(--warn);
+    font-weight: 650;
+  }
+  .chip.bad {
+    background: var(--card);
+  }
+  .chip.altri {
+    color: var(--soft);
+  }
+  @media (min-width: 760px) {
+    .chips {
+      flex-wrap: wrap;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+  }
+}

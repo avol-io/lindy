@@ -298,7 +298,8 @@ const passo = (o: Ignoto): Passo => ({
 
 /**
  * Accetta solo un documento riconoscibile; lancia ErroreFormato se non lo è.
- * La lingua serve solo al nome della sezione creata migrando dalla v1.
+ * `lingua` è solo per seed(): i dati veri migrano sempre allo stesso modo, così
+ * due dispositivi in lingue diverse ottengono lo stesso risultato.
  */
 export function sanitize(doc: Ignoto, lingua: Lingua = 'it'): Doc {
   if (doc?.v === 1) doc = migrate(doc, lingua);

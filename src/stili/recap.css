@@ -1,0 +1,133 @@
+@layer components {
+  .recap {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 4px 12px 12px;
+    box-shadow: 0 6px 18px var(--ombra-0d);
+    margin-bottom: 12px;
+  }
+  summary {
+    font-weight: 700;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .lanes {
+    position: relative;
+    padding-left: 58px;
+  }
+  .lanes > span {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .recap .scroll {
+    overflow-x: auto;
+  }
+  .recap svg {
+    display: block;
+    font-family: inherit;
+  }
+  .recap text {
+    fill: var(--ink);
+    font-size: 11px;
+  }
+  .recap .su {
+    font-weight: 650;
+    fill: #2a1b3d;
+  }
+  .recap .fr,
+  .recap .n {
+    fill: var(--soft);
+  }
+  .recap .nome {
+    font-weight: 600;
+  }
+  .recap .extra {
+    fill: var(--warn);
+    font-weight: 700;
+  }
+  .binari {
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .f-sez {
+    fill: var(--sun);
+  }
+  .f-cho {
+    fill: #eadfff;
+  }
+  .conf-f {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    opacity: 0.55;
+  }
+  .curva {
+    fill: none;
+    stroke: var(--curva);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .c-brk {
+    stroke: var(--curva-break);
+  }
+  .ignota {
+    stroke-dasharray: 1 9;
+  }
+  .recap circle {
+    fill: var(--card);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .recap circle.bad {
+    fill: var(--bad);
+  }
+  .salto {
+    stroke: var(--bad);
+    stroke-width: 2.5;
+    stroke-dasharray: 3 4;
+  }
+  .brk {
+    fill: var(--fondo-break);
+  }
+  .vuoto {
+    fill: var(--warnbg);
+    opacity: 0.7;
+  }
+  .troppo {
+    fill: var(--bad);
+    opacity: 0.2;
+  }
+  .tocco {
+    fill: transparent;
+    cursor: pointer;
+  }
+  .legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .legenda span::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: -1px;
+    background: var(--fondo-break);
+    border: 1px solid var(--curva-break);
+  }
+  .legenda .l-vuoto::before {
+    background: var(--warnbg);
+    border-color: var(--giallo);
+  }
+  .legenda .l-troppo::before {
+    background: #f0b9b2;
+    border-color: var(--bad);
+  }
+}

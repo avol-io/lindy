@@ -179,7 +179,7 @@ it('frecce: scambio, scorrimento nel buco, passaggio di frase', () => {
   assert.equal(T.sposta(db, seq('blues', [['P1', 0]]), 'P1#1', -1), false);
 });
 it("trascinamento: su un buco, avanti e indietro nella frase, in un'altra frase", () => {
-  let s = seq('aaba', [
+  const s = seq('aaba', [
     ['P1', 0],
     ['P2', 8],
     ['P6', 14],

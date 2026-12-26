@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react';
+import { GestioneCategorie } from '../features/passi/gestione-categorie';
+import { SchedaPasso } from '../features/passi/scheda-passo';
+import { Ripasso } from '../features/ripasso/ripasso';
+import { Dettagli } from '../features/sequenze/dettagli';
+import { NuovaSequenza } from '../features/sequenze/nuova-sequenza';
+import { Struttura } from '../features/sequenze/struttura';
+import type { Sequenza } from '../lib/model';
+import { Impostazioni } from './impostazioni';
+import { chiudi, useApp, useContesto, type Finestra as Dati } from './stato';
+import { Finestra } from './ui/finestra';
+
+/** La finestra aperta, se c'è. */
+export function Finestre() {
+  const dlg = useApp((s) => s.dlg);
+  const c = useContesto();
+  if (!dlg) return null;
+  const contenuto: Record<Dati['tipo'], () => ReactNode> = {
+    nuova: () => <NuovaSequenza />,
+    dettagli: () => c && <Dettagli c={c} />,
+    struttura: () => c && <Struttura o={c.o as Sequenza} />,
+    ripasso: () => c && <Ripasso c={c} />,
+    passo: () => <SchedaPasso id={dlg.tipo === 'passo' ? dlg.id : null} />,
+    categorie: () => <GestioneCategorie />,
+    impostazioni: () => <Impostazioni />,
+  };
+  return (
+    <Finestra
+      key={dlg.tipo}
+      tipo={dlg.tipo}
+      seleziona={dlg.tipo === 'dettagli' && dlg.seleziona ? 'nome' : undefined}
+      onChiudi={chiudi}
+    >
+      {contenuto[dlg.tipo]()}
+    </Finestra>
+  );
+}

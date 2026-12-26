@@ -1,0 +1,138 @@
+/* Colori dei due temi. Fuori da qui si usano solo queste variabili. */
+:root {
+  color-scheme: light;
+  --bg: #fffaf5;
+  --card: #fff;
+  --ink: #2a1b3d;
+  --su-ink: #fff;
+  --soft: #6b5c7d;
+  --line: #eadfe6;
+  --main: #e8472b;
+  /* main2: fondo dei pulsanti con testo bianco. link: lo stesso colore usato per i testi. */
+  --main2: #c93418;
+  --link: #c93418;
+  --sun: #ffd166;
+  --bad: #b3200f;
+  --badbg: #ffe4de;
+  --warn: #8a5200;
+  --warnbg: #fff0cc;
+  --ok: #0b6b4f;
+  --okbg: #dcf5ea;
+  --tenue: #f5eff3;
+  --riga: #f8f3f6;
+  --tacca: #d9cbd5;
+  --taglio: #fff;
+  --giallo: #e0a100;
+  --viola: #5d35b5;
+  --qui: #ffe9e2;
+  --lascia: #ffd9cd;
+  --fuoco: #3b62d1;
+  --curva: #1b8a99;
+  --curva-break: #d6336c;
+  --fondo-break: #ffdde8;
+  --testo-break: #b3205a;
+  --ombra-14: #2a1b3d14;
+  --ombra-0d: #2a1b3d0d;
+  --nav: 58px;
+  --foglio: 0px;
+  --safe: env(safe-area-inset-bottom, 0px);
+}
+/* tinte: fondo, bordo */
+.t0 {
+  --f: #d9f1f4;
+  --b: #1b8a99;
+}
+.t1 {
+  --f: #ffdde8;
+  --b: #d6336c;
+}
+.t2 {
+  --f: #e3f4d3;
+  --b: #578a1f;
+}
+.t3 {
+  --f: #ffe8cc;
+  --b: #c76a00;
+}
+.t4 {
+  --f: #dde7ff;
+  --b: #3b62d1;
+}
+.t5 {
+  --f: #f5efc0;
+  --b: #8c7a00;
+}
+.tB {
+  --f: #eadfff;
+  --b: #7a4fd6;
+}
+.tX {
+  --f: #eee;
+  --b: #777;
+}
+:root[data-tema='scuro'] {
+  color-scheme: dark;
+  --bg: #1a1224;
+  --card: #271c36;
+  --ink: #f6eefb;
+  --su-ink: #2a1b3d;
+  --soft: #b9aacb;
+  --line: #46375c;
+  --main: #ff6a4a;
+  --link: #ff9d85;
+  --bad: #ff9d8f;
+  --badbg: #5c211b;
+  --warn: #ffcf70;
+  --warnbg: #4a3512;
+  --ok: #83dfbc;
+  --okbg: #153f32;
+  --tenue: #35284a;
+  --riga: #20162d;
+  --tacca: #4d3d63;
+  --taglio: #271c36;
+  --giallo: #c99412;
+  --viola: #cdb6ff;
+  --qui: #57291f;
+  --lascia: #74331f;
+  --fuoco: #8fabff;
+  --curva: #4fbccb;
+  --curva-break: #f06a99;
+  --fondo-break: #5a2440;
+  --testo-break: #ff9dc0;
+  --ombra-14: #0006;
+  --ombra-0d: #0004;
+}
+[data-tema='scuro'] {
+  .t0 {
+    --f: #173f47;
+    --b: #4fbccb;
+  }
+  .t1 {
+    --f: #5a2440;
+    --b: #f06a99;
+  }
+  .t2 {
+    --f: #2f4518;
+    --b: #93c653;
+  }
+  .t3 {
+    --f: #573611;
+    --b: #ee9a3c;
+  }
+  .t4 {
+    --f: #26376b;
+    --b: #8fabff;
+  }
+  .t5 {
+    --f: #474012;
+    --b: #cdb93a;
+  }
+  .tB {
+    --f: #41306b;
+    --b: #a98af0;
+  }
+  .tX {
+    --f: #3a3a3a;
+    --b: #a5a5a5;
+  }
+}

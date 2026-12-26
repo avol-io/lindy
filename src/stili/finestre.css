@@ -1,0 +1,126 @@
+@layer components {
+  dialog {
+    border: 0;
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--ink);
+    width: min(520px, calc(100vw - 20px));
+    padding: 18px;
+    max-height: 92dvh;
+    overflow: auto;
+  }
+  dialog::backdrop {
+    background: #2a1b3d80;
+  }
+  dialog form,
+  dialog > div {
+    display: grid;
+    gap: 14px;
+  }
+  .two {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+  }
+  fieldset {
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+    background: var(--card);
+  }
+  legend {
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .radio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 400;
+  }
+  .radio input {
+    width: 22px;
+    min-height: 22px;
+    flex: none;
+    accent-color: var(--link);
+  }
+  .voce small {
+    white-space: nowrap;
+  }
+  dialog.ripasso {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    padding: 18px max(18px, calc(50vw - 340px));
+  }
+  .r-sez {
+    font-size: 26px;
+    color: var(--link);
+    margin-top: 12px;
+  }
+  .r-cho {
+    font-size: 19px;
+  }
+  .r-frase h5 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .r-frase ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .r-frase li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 26px;
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+  }
+  .r-frase li b {
+    font-weight: 700;
+  }
+  .r-frase li span {
+    margin-left: auto;
+    font-weight: 650;
+    color: var(--soft);
+  }
+  .r-frase li small {
+    font-size: 14px;
+    color: var(--viola);
+  }
+  .r-frase .brk b {
+    color: var(--testo-break);
+  }
+  .r-frase .libero {
+    color: var(--soft);
+    font-size: 19px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+/* novità a schermo intero */
+@layer components {
+  dialog.novita {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  dialog.novita > div {
+    display: flex;
+  }
+}

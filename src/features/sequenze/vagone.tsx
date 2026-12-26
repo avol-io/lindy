@@ -1,0 +1,194 @@
+// Un vagone: la frase divisa in righe, ogni pezzo largo quanto i suoi tempi.
+import { trenino, type Contesto } from '../../app/stato';
+import { useLargo } from '../../app/use-largo';
+import { Tasto } from '../../app/ui/tasto';
+import { useTesti } from '../../i18n';
+import { tempi } from '../../i18n/testi';
+import type { Db } from '../../lib/model';
+import type { Blocchetto, Vagone as Frase } from '../../lib/timeline';
+import { cx, tinta } from '../../lib/util';
+
+// I passi dentro un blocco, limitati al tratto [s, e) visibile in quella riga.
+function Dentro({
+  db,
+  i,
+  s,
+  e,
+}: {
+  db: Db;
+  i: Blocchetto;
+  s: number;
+  e: number;
+}) {
+  const inizi = i.segs.map((_, n) =>
+    i.segs.slice(0, n).reduce((t, g) => t + g.dur, i.start),
+  );
+  return (
+    <span className="dentro">
+      {i.segs.map((g, n) => {
+        const a = inizi[n];
+        const b = a + g.dur;
+        if (b <= s || a >= e) return null;
+        const l = Math.max(a, s);
+        const r = Math.min(b, e);
+        return (
+          <span
+            key={n}
+            className={`${tinta(db, g.s.cat)} ${g.st}`}
+            style={{
+              left: `${((l - s) / (e - s)) * 100}%`,
+              width: `${((r - l) / (e - s)) * 100}%`,
+            }}
+          >
+            <span>
+              {a < s && '↳ '}
+              {g.s.nome}
+            </span>
+            <i>
+              {g.st === 'bad' && '⚠ '}
+              {g.dur}
+              {g.stima && '?'}
+            </i>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function Vagone({ f, c }: { f: Frase; c: Contesto }) {
+  const { t } = useTesti();
+  const largo = useLargo();
+  const { db, sel, dove, blocco } = c;
+  const larga = largo ? 32 : 16;
+  const riga = blocco ? larga : Math.min(f.len, larga);
+  const inizi = Array.from(
+    { length: Math.ceil(f.len / riga) },
+    (_, n) => n * riga,
+  );
+  return inizi.map((r) => {
+    const a = f.abs + r;
+    const w = Math.min(riga, f.len - r);
+    const z = a + w;
+    const box = (s: number, e: number) => ({
+      left: `${((Math.max(s, a) - a) / w) * 100}%`,
+      width: `${((Math.min(e, z) - Math.max(s, a)) / w) * 100}%`,
+    });
+    const pezzi = f.items.filter((i) => i.start < z && i.end > a);
+    const doppia = pezzi.some((i, n) =>
+      pezzi.slice(0, n).some((p) => p.end > Math.max(i.start, a)),
+    );
+    // Se due pezzi si sovrappongono, il secondo va sulla riga di sotto.
+    const sotto = new Set<Blocchetto>();
+    if (doppia) {
+      let fineA = -1;
+      for (const i of pezzi)
+        if (Math.max(i.start, a) < fineA) sotto.add(i);
+        else fineA = i.end;
+    }
+    return (
+      <div
+        key={r}
+        className={cx('riga', doppia && 'doppia')}
+        style={
+          { width: `${(w / riga) * 100}%`, '--n': w / 8 } as React.CSSProperties
+        }
+      >
+        {f.buchi.map((b) => {
+          const s = f.abs + b.t;
+          const e = s + b.len;
+          if (s >= z || e <= a) return null;
+          const qui = dove?.fid === f.id && dove.t === b.t;
+          const continua = s < a; // già annunciato nella riga prima
+          return (
+            <Tasto
+              key={`b${b.t}`}
+              className={cx('buco', b.mezzo && 'mezzo', qui && 'qui')}
+              style={box(s, e)}
+              data-fid={f.id}
+              data-t={b.t}
+              tabIndex={continua ? -1 : undefined}
+              aria-hidden={continua || undefined}
+              aria-label={
+                continua
+                  ? undefined
+                  : t(b.mezzo ? 'frase.bucoDi' : 'frase.spazioDi', {
+                      tempi: tempi(t, b.len),
+                    })
+              }
+              onClick={() => trenino.buco({ fid: f.id, t: b.t })}
+            >
+              {!continua && (
+                <span>
+                  {(b.mezzo || qui) && '+'} {b.len}
+                </span>
+              )}
+            </Tasto>
+          );
+        })}
+        {pezzi.map((i) => {
+          const segue = i.start < a;
+          return (
+            <Tasto
+              key={i.id}
+              className={cx(
+                'pezzo',
+                i.isBlock && 'blocco',
+                tinta(db, i.isBlock ? 'blocchi' : i.segs[0].s.cat),
+                i.id === sel && 'sel',
+                i.conflitto && 'conf',
+                i.st,
+                segue && 'segue',
+                i.end > z && 'continua',
+                sotto.has(i) && 'sotto',
+              )}
+              style={box(i.start, i.end)}
+              data-id={i.id}
+              tabIndex={segue ? -1 : undefined}
+              aria-hidden={segue || undefined}
+              aria-pressed={segue ? undefined : i.id === sel}
+              aria-label={
+                segue
+                  ? undefined
+                  : `${i.name}, ${tempi(t, i.durata)}` +
+                    (i.isBlock
+                      ? `: ${i.segs.map((g) => g.s.nome).join(', ')}`
+                      : '') +
+                    (i.st === 'bad'
+                      ? t('frase.nonSiCollega')
+                      : i.st === 'unk'
+                        ? t('frase.daVerificare')
+                        : '')
+              }
+              onClick={() => trenino.scegli(i.id)}
+            >
+              <b>
+                {segue && '↳ '}
+                {i.name}
+              </b>
+              <small>
+                {i.st === 'bad' && '⚠ '}
+                {i.durata}
+                {i.stima && '?'}
+              </small>
+              {i.isBlock && (
+                <Dentro
+                  db={db}
+                  i={i}
+                  s={Math.max(i.start, a)}
+                  e={Math.min(i.end, z)}
+                />
+              )}
+            </Tasto>
+          );
+        })}
+        {dove?.fid === f.id && dove.t >= r && dove.t < r + w && (
+          <i
+            className="cursore"
+            style={{ left: `${((dove.t - r) / w) * 100}%` }}
+          />
+        )}
+      </div>
+    );
+  });
+}

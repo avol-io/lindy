@@ -1,0 +1,189 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { VersionNotes } from '../features/novita/novita';
+import i18n from '../i18n';
+import { segnala, useNonSalvato } from '../lib/non-salvato';
+import * as update from '../lib/pwa/update';
+import { App } from './app';
+import { ripartiDaCapo, useApp } from './stato';
+
+vi.mock('../lib/build-info', async (originale) => ({
+  ...(await originale<typeof import('../lib/build-info')>()),
+  APP_BUILD: { version: 'v1.0.0', channel: 'production' },
+}));
+
+const elenco = (...versioni: string[]): VersionNotes[] =>
+  versioni.map((version) => ({
+    version,
+    changes: [{ type: 'new', it: `Nella ${version}`, en: `In ${version}` }],
+  }));
+const pubblica = (v: VersionNotes[]) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json(v)),
+  );
+const pronta = (version: string) =>
+  act(() =>
+    update.useUpdate.setState({ needRefresh: true, next: { version } }),
+  );
+const mostrate = () =>
+  screen.queryAllByText(/^Nella v/).map((e) => e.textContent);
+const premi = (nome: string) =>
+  userEvent.click(screen.getByRole('button', { name: nome }));
+const annuncio = (v: string) =>
+  screen.queryByRole('dialog', { name: `Lindy Hop ${v} è pronta` });
+
+beforeEach(() => {
+  ripartiDaCapo();
+  update.resetUpdate();
+  pubblica(elenco('v1.3.0', 'v1.2.0', 'v1.1.0', 'v1.0.0', 'v0.9.0'));
+});
+afterEach(() => {
+  act(() => ripartiDaCapo());
+  segnala('memoria', false);
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('novità e aggiornamenti', () => {
+  it('al primo avvio non mostra nulla', async () => {
+    render(<App />);
+    await act(async () => undefined);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('annuncia la versione pronta con tutte le novità non viste, poi lascia il banner', async () => {
+    render(<App />);
+    pronta('v1.2.0');
+    expect(annuncio('v1.2.0')).toBeInTheDocument();
+    await screen.findByText('Nella v1.2.0');
+    expect(mostrate()).toEqual(['Nella v1.2.0', 'Nella v1.1.0']);
+
+    await premi('Più tardi');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('È pronta la versione v1.2.0.')).toBeVisible();
+
+    pronta('v1.3.0');
+    await screen.findByText('Nella v1.3.0');
+    expect(mostrate()).toEqual(['Nella v1.3.0']);
+  });
+
+  it('mostra una volta le novità di una versione installata da sola', async () => {
+    update.useUpdate.setState({ seen: 'v0.8.0' });
+    render(<App />);
+    await screen.findByRole('dialog', { name: 'Ora hai Lindy Hop v1.0.0' });
+    expect(mostrate()).toEqual(['Nella v1.0.0', 'Nella v0.9.0']);
+    await premi('Ho capito');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(update.useUpdate.getState().seen).toBe('v1.0.0');
+  });
+
+  it('se le novità non si leggono riprova al prossimo avvio', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    update.useUpdate.setState({ seen: 'v0.8.0' });
+    render(<App />);
+    await act(async () => undefined);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(update.useUpdate.getState().seen).toBe('v0.8.0');
+  });
+
+  it('da Impostazioni si arriva alla pagina Novità', async () => {
+    render(<App />);
+    await premi('Impostazioni');
+    await premi('Novità e aggiornamenti');
+    expect(await screen.findByText('Nella v0.9.0')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Cerca aggiornamenti' }),
+    ).toBeVisible();
+  });
+});
+
+describe('modifiche non salvate', () => {
+  it('la schermata aspetta che una finestra modificata sia salvata', async () => {
+    render(<App />);
+    await premi('Dettagli');
+    const finestra = within(screen.getByRole('dialog'));
+    await userEvent.type(finestra.getByLabelText('Brano'), 'Shiny Stockings');
+    pronta('v1.1.0');
+    expect(annuncio('v1.1.0')).not.toBeInTheDocument();
+    await userEvent.click(finestra.getByRole('button', { name: 'Salva' }));
+    expect(annuncio('v1.1.0')).toBeInTheDocument();
+    expect(useApp.getState().D.sequenze[0].brano.titolo).toBe(
+      'Shiny Stockings',
+    );
+  });
+
+  it('oppure annullata, chiudendola o rimettendo il testo di prima', async () => {
+    render(<App />);
+    await premi('Dettagli');
+    const brano = screen.getByLabelText('Brano');
+    await userEvent.type(brano, 'x');
+    expect(useNonSalvato.getState().motivi).toEqual(['modulo']);
+    await userEvent.clear(brano);
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+    await userEvent.type(brano, 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Chiudi' }));
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+  });
+
+  it('una finestra di sole scelte non modificata non blocca', async () => {
+    render(<App />);
+    act(() => useApp.setState({ view: 'passi' }));
+    await premi('Modifica Send Out');
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+    await userEvent.selectOptions(screen.getByLabelText('Parte da'), 'aperta');
+    expect(useNonSalvato.getState().motivi).toEqual(['modulo']);
+  });
+
+  it('il nome di una sezione blocca finché non è confermato', async () => {
+    render(<App />);
+    await premi('Struttura');
+    const nome = screen.getByLabelText('Nome della sezione 1');
+    await userEvent.type(nome, ' 2');
+    expect(useNonSalvato.getState().motivi).toEqual(['modulo']);
+    await userEvent.tab();
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+    expect(useApp.getState().D.sequenze[0].sezioni[0].nome).toBe('Tema 2');
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Annulla ultima modifica',
+      }),
+    );
+    expect(nome).toHaveValue('Tema');
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+  });
+
+  it('se il browser non conserva i dati il banner non installa', async () => {
+    const applica = vi.spyOn(update, 'applyUpdate');
+    render(<App />);
+    act(() => update.useUpdate.setState({ needRefresh: true }));
+    expect(screen.getByRole('button', { name: 'Installa ora' })).toBeEnabled();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('pieno');
+    });
+    await userEvent.click(document.querySelector('.chip')!);
+    expect(useNonSalvato.getState().motivi).toEqual(['memoria']);
+    await premi('Installa ora');
+    expect(applica).not.toHaveBeenCalled();
+  });
+
+  it('il Ripasso non si interrompe', async () => {
+    render(<App />);
+    await premi('▶ Ripasso');
+    pronta('v1.1.0');
+    expect(annuncio('v1.1.0')).not.toBeInTheDocument();
+    await premi('Chiudi');
+    expect(annuncio('v1.1.0')).toBeInTheDocument();
+  });
+});
+
+it('cambia lingua: interfaccia e default, non i dati', async () => {
+  render(<App />);
+  await act(async () => void (await i18n.changeLanguage('en')));
+  expect(screen.getByRole('button', { name: 'Structure' })).toBeVisible();
+  expect(screen.getByText('Basic Change')).toBeVisible();
+  expect(
+    screen.getByRole('option', { name: 'Sequenza di esempio' }),
+  ).toBeInTheDocument();
+});

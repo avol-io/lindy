@@ -1,0 +1,34 @@
+/* Tailwind senza "preflight": il suo azzeramento cambierebbe l'aspetto dell'app. */
+@layer theme, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './tema.css';
+@import './base.css';
+@import './navigazione.css';
+@import './trenino.css';
+@import './prossimo.css';
+@import './recap.css';
+@import './passi.css';
+@import './finestre.css';
+
+@font-face {
+  font-family: Outfit;
+  src: url(./outfit.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* I colori del tema come classi Tailwind: bg-card, text-soft… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-main: var(--main);
+  --color-link: var(--link);
+  --color-tenue: var(--tenue);
+  --color-okbg: var(--okbg);
+  --color-ok: var(--ok);
+  --color-sun: var(--sun);
+}

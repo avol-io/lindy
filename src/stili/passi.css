@@ -1,0 +1,60 @@
+@layer components {
+  main > .filtri {
+    margin: 10px 0;
+  }
+  .gruppo {
+    margin: 18px 0;
+  }
+  .gruppo h2 {
+    margin-bottom: 10px;
+  }
+  .cards {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+  .card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+    padding: 12px 14px;
+    background: var(--card);
+    border-left: 6px solid var(--b);
+    border-radius: 14px;
+    box-shadow:
+      0 1px 2px var(--ombra-14),
+      0 6px 18px var(--ombra-0d);
+    font-weight: 400;
+    font-size: 14px;
+  }
+  .card b {
+    font-size: 17px;
+  }
+  .apri {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    display: grid;
+    gap: 3px;
+    font-weight: 400;
+  }
+  .video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border: 0;
+    border-radius: 10px;
+    background: #000;
+  }
+  .tag {
+    justify-self: start;
+    font-size: 12px;
+    font-weight: 650;
+    background: var(--warnbg);
+    color: var(--warn);
+    border-radius: 99px;
+    padding: 1px 8px;
+  }
+}

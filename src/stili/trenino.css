@@ -1,0 +1,277 @@
+@layer components {
+  .treno {
+    display: grid;
+    gap: 22px;
+    margin: 12px 0;
+  }
+  .sezione > h2 {
+    margin-bottom: 8px;
+  }
+  .parte {
+    display: grid;
+    gap: 10px;
+  }
+  .parte + .parte {
+    margin-top: 20px;
+  }
+  .conto,
+  .stato {
+    font-weight: 650;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .barra {
+    height: 6px;
+    border-radius: 9px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .barra i {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: linear-gradient(90deg, var(--main), var(--sun));
+  }
+  .vagone {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow:
+      0 1px 2px var(--ombra-14),
+      0 6px 18px var(--ombra-0d);
+    border: 1.5px solid transparent;
+    display: grid;
+    gap: 6px;
+    scroll-margin: 80px;
+  }
+  .vagone .capo {
+    min-height: 32px;
+  }
+  .sigla {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--su-ink);
+    font-size: 12px;
+  }
+  .stato {
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 13px;
+    color: var(--soft);
+    background: var(--tenue);
+  }
+  .s-completa .stato {
+    background: var(--okbg);
+    color: var(--ok);
+  }
+  .s-buco {
+    border-color: var(--giallo);
+  }
+  .s-buco .stato {
+    background: var(--warnbg);
+    color: var(--warn);
+  }
+  .s-troppo {
+    border-color: var(--bad);
+  }
+  .s-troppo .stato {
+    background: var(--badbg);
+    color: var(--bad);
+  }
+  .riga {
+    scroll-margin: 16px 0 calc(var(--nav) + var(--foglio) + var(--safe) + 14px);
+    position: relative;
+    height: 66px;
+    border-radius: 10px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--tacca) 0 1px,
+        transparent 1px calc(100% / var(--n))
+      )
+      var(--riga);
+  }
+  .riga.doppia {
+    height: 124px;
+  }
+  .pezzo,
+  .buco {
+    position: absolute;
+    top: 0;
+    height: 66px;
+    min-height: 0;
+    padding: 4px 5px;
+    border-radius: 9px;
+    overflow: hidden;
+    line-height: 1.05;
+  }
+  .pezzo {
+    background: var(--f);
+    border: 1px solid var(--taglio);
+    border-left: 4px solid var(--b);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.12s;
+  }
+  .pezzo b {
+    font-size: 12px;
+    font-weight: 650;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .pezzo small {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .pezzo.blocco {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 5px;
+    padding-top: 3px;
+  }
+  .pezzo.blocco > b {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--viola);
+  }
+  .dentro {
+    position: absolute;
+    inset: 19px 1px 2px 0;
+  }
+  .dentro > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--f);
+    border: 1px solid var(--taglio);
+    border-left: 3px solid var(--b);
+    border-radius: 6px;
+    padding: 2px 3px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    line-height: 1.05;
+  }
+  .dentro > span > span {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .dentro i {
+    font-style: normal;
+    color: var(--soft);
+    font-weight: 700;
+  }
+  .dentro .bad {
+    color: var(--bad);
+  }
+  .dentro .bad i {
+    color: var(--bad);
+  }
+  .dentro .unk {
+    border-left-style: dotted;
+  }
+  .pezzo.continua {
+    border-radius: 9px 0 0 9px;
+    border-right: 2px dashed var(--b);
+  }
+  .pezzo.segue {
+    border-radius: 0 9px 9px 0;
+    border-left: 2px dashed var(--b);
+  }
+  .doppia .pezzo {
+    height: 61px;
+  }
+  .pezzo.sotto {
+    top: 63px;
+  }
+  .doppia .buco {
+    height: 124px;
+  }
+  .pezzo.bad > small,
+  .pezzo.bad > b {
+    color: var(--bad);
+  }
+  .pezzo.unk {
+    border-left-style: dotted;
+  }
+  .pezzo.conf {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--badbg) 0 6px,
+      var(--f) 6px 14px
+    );
+  }
+  .pezzo.sel {
+    z-index: 2;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  .buco {
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font-size: 13px;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+  }
+  .buco.mezzo {
+    border: 2px dashed var(--giallo);
+    background: var(--warnbg);
+    color: var(--warn);
+  }
+  .buco.qui {
+    background: var(--qui);
+    color: var(--link);
+  }
+  .cursore {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 9px;
+    background: var(--main);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .preso {
+    opacity: 0.35;
+  }
+  .fantasma {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    pointer-events: none;
+    box-shadow: 0 10px 30px #2a1b3d55;
+    opacity: 0.95;
+    transition: none;
+  }
+  [data-lato='dentro'] {
+    background: var(--lascia) !important;
+    outline: 3px solid var(--main);
+  }
+  [data-lato='prima'] {
+    box-shadow: inset 6px 0 var(--main);
+  }
+  [data-lato='dopo'] {
+    box-shadow: inset -6px 0 var(--main);
+  }
+}

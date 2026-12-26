@@ -34,11 +34,8 @@ function git(...args: string[]): string | undefined {
  * pubblicato, anche a una versione più vecchia ancora aperta. In sviluppo le
  * novità si calcolano a ogni richiesta.
  */
-function fileDiVersione(
-  info: BuildInfo,
-  base: string,
-  outDir: string,
-): Plugin[] {
+function fileDiVersione(info: BuildInfo, base: string): Plugin[] {
+  let dir = '';
   const json = (dati: unknown) => `${JSON.stringify(dati, null, 2)}\n`;
   const novita = () =>
     json(
@@ -53,8 +50,10 @@ function fileDiVersione(
     {
       name: 'lindy:versione',
       apply: 'build',
+      configResolved({ root, build }) {
+        dir = resolve(root, build.outDir);
+      },
       closeBundle() {
-        const dir = resolve(import.meta.dirname, outDir);
         writeFileSync(resolve(dir, 'version.json'), json(info));
         writeFileSync(resolve(dir, 'whats-new.json'), novita());
       },
@@ -172,7 +171,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
           ],
         },
       }),
-      fileDiVersione(info, base, outDir),
+      fileDiVersione(info, base),
     ],
     test: {
       globals: true,

@@ -38,7 +38,7 @@ export const usePreferenze = create<{
 
 const sistemaScuro = matchMedia('(prefers-color-scheme: dark)');
 
-export function applicaPreferenze() {
+function applicaPreferenze() {
   const { lingua, tema } = usePreferenze.getState();
   const l = lingua === 'auto' ? linguaDelBrowser() : lingua;
   if (i18n.language !== l) void i18n.changeLanguage(l);
@@ -63,9 +63,7 @@ export function scegliTema(tema: SceltaTema) {
   applicaPreferenze();
 }
 
-/** All'avvio, prima del primo disegno. */
-export function avviaPreferenze() {
-  applicaPreferenze();
-  sistemaScuro.addEventListener('change', applicaPreferenze);
-  addEventListener('languagechange', applicaPreferenze);
-}
+// Subito, all'import: i dati di esempio nascono nella lingua giusta.
+applicaPreferenze();
+sistemaScuro.addEventListener('change', applicaPreferenze);
+addEventListener('languagechange', applicaPreferenze);
