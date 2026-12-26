@@ -358,6 +358,9 @@ const SOLO_FINESTRA = ['aggiungi categoria', 'rinomina', 'togli categoria'];
 // in modo un po' diverso i bordi di alcune lettere (circa 120 pixel).
 const SBAVATURE = { 'blocchi 1280 avanti': 1000 };
 
+// Ridisegnati apposta: si aprono, ma non si confrontano.
+const CAMBIATI = ['ripasso'];
+
 const leggi = (p, k) =>
   p.evaluate((k) => JSON.parse(localStorage.getItem(k)), k);
 
@@ -393,6 +396,7 @@ for (const [largo, alto] of [
           await Promise.resolve(f(p)).catch((e) => {
             throw new Error(`${passo}, ${chi}: ${e.message}`);
           });
+        if (CAMBIATI.includes(passo)) continue;
         // via dal mouse, e tempo al trascinamento di finire
         await Promise.all([v, n].map((p) => p.mouse.move(1, 1)));
         await Promise.all([v, n].map((p) => p.waitForTimeout(80)));

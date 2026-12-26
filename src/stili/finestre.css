@@ -67,6 +67,10 @@
   .r-cho {
     font-size: 19px;
   }
+  .r-frase {
+    border-left: 4px solid var(--main);
+    padding-left: 12px;
+  }
   .r-frase h5 {
     font-size: 16px;
     margin-bottom: 4px;
@@ -92,8 +96,17 @@
     font-weight: 650;
     color: var(--soft);
   }
-  .r-frase li small {
+  .r-frase li.r-blocco {
+    display: block;
+    border-bottom: 0;
+    border-left: 3px solid var(--viola);
+    margin: 8px 0;
+    padding: 0 0 0 10px;
+  }
+  .r-blocco small {
+    display: block;
     font-size: 14px;
+    font-weight: 600;
     color: var(--viola);
   }
   .r-frase .brk b {

@@ -38,20 +38,25 @@ function Righe({ f, L }: { f: Vagone; L: Disposizione }) {
   const { t } = useTesti();
   const passi = L.items
     .filter((i) => i.fr === f)
-    .map((i) => ({
-      t: i.t,
-      riga: (
-        <Fragment key={i.id}>
-          {i.segs.map((s, k) => (
-            <li key={k} className={s.s.cat === 'break' ? 'brk' : undefined}>
-              <b>{s.s.nome}</b>
-              {i.isBlock && !k && <small>{i.name}</small>}
-              <span>{s.dur}</span>
-            </li>
-          ))}
-        </Fragment>
-      ),
-    }));
+    .map((i) => {
+      const righe = i.segs.map((s, k) => (
+        <li key={k} className={s.s.cat === 'break' ? 'brk' : undefined}>
+          <b>{s.s.nome}</b>
+          <span>{s.dur}</span>
+        </li>
+      ));
+      return {
+        t: i.t,
+        riga: i.isBlock ? (
+          <li key={i.id} className="r-blocco">
+            <small>{i.name}</small>
+            <ol>{righe}</ol>
+          </li>
+        ) : (
+          <Fragment key={i.id}>{righe}</Fragment>
+        ),
+      };
+    });
   const buchi = f.buchi.map((b) => ({
     t: b.t,
     riga: (

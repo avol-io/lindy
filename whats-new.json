@@ -1,5 +1,11 @@
 [
   {
+    "id": "ripasso-raggruppato",
+    "type": "improved",
+    "it": "Nel Ripasso ogni frase ha un bordo colorato che la distingue dalle altre. Anche i passi di un blocco sono raggruppati, sotto il nome del blocco.",
+    "en": "In Review, each phrase has a colored border that sets it apart from the others. The steps of a block are grouped too, under the block name."
+  },
+  {
     "id": "sincronizza-ora",
     "type": "new",
     "it": "In Impostazioni trovi \"Sincronizza ora\", con l'ora dell'ultima sincronizzazione con Google Drive. Quando torni sull'app, la sincronizzazione parte solo se hai modifiche da salvare o se sono passati almeno 5 minuti.",
