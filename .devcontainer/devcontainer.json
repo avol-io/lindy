@@ -10,9 +10,9 @@
     "source=${localEnv:HOME}/.ssh,target=/home/node/.ssh,type=bind"
   ],
 
-  // serve: così "npm start" parte subito e senza chiedere conferma.
+  // Chromium serve alle prove nel browser (npm run e2e).
   // claude-code: il comando "claude" nel terminale.
-  "postCreateCommand": "npm install -g serve@14 @anthropic-ai/claude-code",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium && npm install -g @anthropic-ai/claude-code",
 
   // L'accesso a Google Drive è autorizzato solo per http://localhost:5173:
   // se la porta è occupata, meglio un avviso che una porta diversa.

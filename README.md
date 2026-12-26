@@ -2,16 +2,18 @@
 
 Web app per il telefono: componi sequenze di Lindy Hop dentro la struttura musicale (frasi, Chorus, sezioni). Ogni frase è un vagone che si riempie; l'app mostra quanto manca, quali passi si collegano e quali chiudono la frase.
 
-È un sito statico: nessun server, nessuna dipendenza, nessuna compilazione.
+- **App:** https://www.avol.io/lindy/
+- **Beta**, con le novità in anteprima: https://www.avol.io/lindy-beta/
 
 ## Provarla sul computer
 
-Serve [Node.js](https://nodejs.org).
+Serve [Node.js](https://nodejs.org) 24, oppure il devcontainer.
 
-    npm start     # apre il sito su http://localhost:5173
-    npm test      # prova regole, trenino, migrazione e unione dei dati
+    npm ci
+    npm start     # http://localhost:5173/lindy-beta/
+    npm test
 
-Aprire `index.html` con un doppio clic non funziona: serve un indirizzo `http://`.
+In locale si usa il canale beta, che su Drive ha un file separato.
 
 ## Come si usa
 
@@ -20,6 +22,7 @@ Aprire `index.html` con un doppio clic non funziona: serve un indirizzo `http://
 - Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
 - A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
+- Da **⚙** scegli lingua (italiano o inglese) e tema (chiaro o scuro), e trovi le **Novità** e la versione in uso.
 - Per installarla sul telefono apri il menu del browser e scegli "Aggiungi a schermata Home". Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 
 ## Collegare Google Drive
@@ -29,13 +32,13 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 1. In [Google Cloud](https://console.cloud.google.com) crea un progetto e abilita **Google Drive API**.
 2. In [Google Auth Platform](https://console.developers.google.com/auth/clients) configura nome dell'app ed email, con pubblico **Esterno**.
 3. Tra gli ambiti (scope) aggiungi solo `https://www.googleapis.com/auth/drive.file`.
-4. Crea un client di tipo **Applicazione web**. In **Origini JavaScript autorizzate** metti `http://localhost`, `http://localhost:5173` e l'indirizzo pubblico del sito (solo `https://dominio`, senza percorso).
-5. Copia il **Client ID** in `js/config.js`. Non è un segreto. Il *client secret* invece non serve e non va messo nel progetto.
+4. Crea un client di tipo **Applicazione web**. In **Origini JavaScript autorizzate** metti `http://localhost`, `http://localhost:5173` e `https://www.avol.io` (senza percorso).
+5. Copia il **Client ID** in `src/lib/drive/google.ts`. Non è un segreto. Il _client secret_ invece non serve e non va messo nel progetto.
 6. In modalità "Test" aggiungi il tuo indirizzo tra gli utenti di prova. L'autorizzazione scade dopo 7 giorni; per evitarlo usa **Pubblica app**.
 
 ## Dove stanno i dati
 
-- L'app crea nel tuo Drive il file `Lindy Hop - dati app.json`. Puoi spostarlo o rinominarlo; se lo elimini, l'app ne crea un altro dai dati del dispositivo.
+- L'app crea nel tuo Drive il file `Lindy Hop - dati app.json`. La beta ne usa un altro, `Lindy Hop Beta - dati app.json`, che la prima volta parte da una copia del primo: ciò che fai in beta non arriva in produzione. Puoi spostarlo o rinominarlo; se lo elimini, l'app ne crea un altro dai dati del dispositivo.
 - Il permesso `drive.file` riguarda solo i file creati dall'app: il resto del Drive non è accessibile.
 - Il file contiene sequenze, blocchi, categorie, passi tuoi e passi di default modificati. Gli altri passi di default stanno nell'app.
 - Una copia resta nel browser, così le modifiche non si perdono se Drive non risponde.
@@ -49,4 +52,6 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 - "Come alla partenza" vuol dire che il passo non cambia posizione.
 - Se manca un dato, il collegamento è "da verificare", mai dato per buono.
 
-Architettura, vocabolario e decisioni di progetto sono in [CLAUDE.md](CLAUDE.md).
+## Versioni
+
+Ogni push su `develop` pubblica una beta. Una GitHub Release `vX.Y.Z` creata da `main` pubblica l'app. Dettagli, architettura, vocabolario e decisioni sono in [CLAUDE.md](CLAUDE.md).
