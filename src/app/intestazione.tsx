@@ -23,6 +23,7 @@ function StatoDrive() {
   };
   return (
     <p id="status" role="status">
+      {IS_BETA && <small className="beta">Beta</small>}
       {testo()}
       {note && !busy && (
         <Tasto onClick={drive.riprova}>{t('drive.riprova')}</Tasto>
@@ -39,7 +40,6 @@ export function Intestazione() {
       <div className="flex-1">
         <h1>
           Sequenze <span>Lindy Hop</span>
-          {IS_BETA && <small className="beta">Beta</small>}
         </h1>
         <StatoDrive />
       </div>

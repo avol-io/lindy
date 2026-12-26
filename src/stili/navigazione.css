@@ -33,24 +33,28 @@
   }
 }
 
-/* aggiunte all'intestazione */
+/* aggiunte all'intestazione: su 360 px il titolo deve starci tutto */
 @layer components {
+  header {
+    gap: 6px;
+  }
   #impostazioniBtn {
     min-height: 38px;
-    width: 38px;
+    width: 32px;
     padding: 0;
     flex: none;
-    font-size: 18px;
+    border: 0;
+    background: none;
+    font-size: 20px;
+    color: var(--soft);
   }
   .beta {
-    margin-left: 6px;
-    padding: 1px 7px;
+    margin-right: 6px;
+    padding: 0 7px;
     border-radius: 99px;
     background: var(--sun);
     color: #2a1b3d;
     font-size: 11px;
     font-weight: 750;
-    letter-spacing: 0;
-    vertical-align: 2px;
   }
 }
