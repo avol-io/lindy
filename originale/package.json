@@ -1,0 +1,10 @@
+{
+  "name": "sequenze-lindy-hop",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve -l 5173 .",
+    "test": "node --test"
+  }
+}
