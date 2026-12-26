@@ -226,7 +226,7 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
         'Shiny Stockings',
       );
       await Promise.all([b.waitForEvent('load'), bottone(b, 'Salva').click()]);
-      await expect(b.getByText('♪ Shiny Stockings')).toBeVisible();
+      await expect(b.getByText('Shiny Stockings')).toBeVisible();
       expect(await versione(b)).toBe(v2);
     });
   });

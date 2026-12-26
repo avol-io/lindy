@@ -1,6 +1,7 @@
 import { categorie, chiudi, useDb } from '../../app/stato';
 import { Campo, CampoDiretto, invio } from '../../app/ui/campo';
 import { TitoloFinestra } from '../../app/ui/finestra';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { isDefault } from '../../lib/model';
@@ -45,7 +46,7 @@ export function GestioneCategorie() {
                 title={n ? t('categorie.primaSposta') : undefined}
                 onClick={() => categorie.elimina(c.id)}
               >
-                ×
+                <Segno n="chiudi" />
               </Tasto>
             )}
           </div>

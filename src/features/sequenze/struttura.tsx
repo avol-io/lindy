@@ -1,6 +1,7 @@
 import { chiudi, struttura, trenino } from '../../app/stato';
 import { CampoDiretto } from '../../app/ui/campo';
 import { TitoloFinestra } from '../../app/ui/finestra';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { TIPI_PARTE, type Sequenza, type TipoParte } from '../../lib/model';
@@ -28,7 +29,7 @@ export function Struttura({ o }: { o: Sequenza }) {
               disabled={i === 0}
               onClick={() => struttura.spostaSezione(i, -1)}
             >
-              ↑
+              <Segno n="su" />
             </Tasto>
             <Tasto
               className="icona"
@@ -36,14 +37,14 @@ export function Struttura({ o }: { o: Sequenza }) {
               disabled={i === ultima}
               onClick={() => struttura.spostaSezione(i, 1)}
             >
-              ↓
+              <Segno n="giu" />
             </Tasto>
             <Tasto
               className="icona warn"
               aria-label={t('struttura.eliminaSezione')}
               onClick={() => struttura.togliSezione(i)}
             >
-              ×
+              <Segno n="chiudi" />
             </Tasto>
           </div>
           {s.parti.map((x, j) => {
@@ -64,7 +65,7 @@ export function Struttura({ o }: { o: Sequenza }) {
                   aria-label={t('struttura.eliminaParte', { nome })}
                   onClick={() => struttura.togliParte(i, j)}
                 >
-                  ×
+                  <Segno n="chiudi" />
                 </Tasto>
               </div>
             );
@@ -76,7 +77,8 @@ export function Struttura({ o }: { o: Sequenza }) {
                 className="mini"
                 onClick={() => struttura.aggiungiParte(x, i)}
               >
-                + {t(`parti.breve.${x}`)}
+                <Segno n="piu" />
+                {t(`parti.breve.${x}`)}
               </Tasto>
             ))}
           </div>
@@ -84,6 +86,7 @@ export function Struttura({ o }: { o: Sequenza }) {
       ))}
       <div className="row">
         <Tasto onClick={struttura.aggiungiSezione}>
+          <Segno n="piu" />
           {t('struttura.sezione')}
         </Tasto>
         <Tasto onClick={trenino.annulla}>{t('prossimo.annulla')}</Tasto>

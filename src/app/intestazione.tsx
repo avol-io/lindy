@@ -1,7 +1,8 @@
 import { useTesti } from '../i18n';
 import { it } from '../i18n/it';
-import { IS_BETA } from '../lib/build-info';
+import { IS_BETA, LOGO_URL } from '../lib/build-info';
 import { apri, drive, useApp } from './stato';
+import { Segno } from './ui/segno';
 import { Tasto } from './ui/tasto';
 
 type Errore = keyof typeof it.drive.errori;
@@ -38,9 +39,12 @@ export function Intestazione() {
   return (
     <header>
       <div className="flex-1">
-        <h1>
-          Sequenze <span>Lindy Hop</span>
-        </h1>
+        <div className="titolo">
+          <img src={LOGO_URL} alt="" width="30" height="30" />
+          <h1>
+            Sequenze <span>Lindy Hop</span>
+          </h1>
+        </div>
         <StatoDrive />
       </div>
       <Tasto id="driveBtn" onClick={drive.collegaOEsci}>
@@ -51,7 +55,7 @@ export function Intestazione() {
         aria-label={t('impostazioni.titolo')}
         onClick={() => apri({ tipo: 'impostazioni' })}
       >
-        ⚙
+        <Segno n="impostazioni" />
       </Tasto>
     </header>
   );

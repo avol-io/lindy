@@ -1,12 +1,25 @@
 // Un vagone: la frase divisa in righe, ogni pezzo largo quanto i suoi tempi.
 import { trenino, type Contesto } from '../../app/stato';
 import { useLargo } from '../../app/use-largo';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { tempi } from '../../i18n/testi';
 import type { Db } from '../../lib/model';
 import type { Blocchetto, Vagone as Frase } from '../../lib/timeline';
 import { cx, tinta } from '../../lib/util';
+
+// Un solo elemento anche col segno: il testo è tagliato con line-clamp, che
+// metterebbe il segno e il nome su righe diverse.
+const Nome = ({ segue, children }: { segue: boolean; children: string }) =>
+  segue ? (
+    <span>
+      <Segno n="segue" />
+      {children}
+    </span>
+  ) : (
+    children
+  );
 
 // I passi dentro un blocco, limitati al tratto [s, e) visibile in quella riga.
 function Dentro({
@@ -41,11 +54,10 @@ function Dentro({
             }}
           >
             <span>
-              {a < s && '↳ '}
-              {g.s.nome}
+              <Nome segue={a < s}>{g.s.nome}</Nome>
             </span>
             <i>
-              {g.st === 'bad' && '⚠ '}
+              {g.st === 'bad' && <Segno n="attenzione" />}
               {g.dur}
               {g.stima && '?'}
             </i>
@@ -120,7 +132,8 @@ export function Vagone({ f, c }: { f: Frase; c: Contesto }) {
             >
               {!continua && (
                 <span>
-                  {(b.mezzo || qui) && '+'} {b.len}
+                  {(b.mezzo || qui) && <Segno n="piu" />}
+                  {b.len}
                 </span>
               )}
             </Tasto>
@@ -163,11 +176,10 @@ export function Vagone({ f, c }: { f: Frase; c: Contesto }) {
               onClick={() => trenino.scegli(i.id)}
             >
               <b>
-                {segue && '↳ '}
-                {i.name}
+                <Nome segue={segue}>{i.name}</Nome>
               </b>
               <small>
-                {i.st === 'bad' && '⚠ '}
+                {i.st === 'bad' && <Segno n="attenzione" />}
                 {i.durata}
                 {i.stima && '?'}
               </small>

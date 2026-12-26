@@ -19,15 +19,51 @@ const fisso = () => {
     (++n).toString(16).padStart(8, '0') + '-0000-4000-8000-000000000000';
   Date.now = () => 1_800_000_000_000;
 };
+// I segni ora sono disegni (app/ui/segno.tsx). Nei nomi dei pulsanti non ci sono
+// più, e per confrontare i pixel si rimettono i caratteri di prima.
+const nome = (n) =>
+  new RegExp(`^([+▶] )?${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+const CARATTERI = {
+  piu: '+ ',
+  meno: '−',
+  chiudi: '×',
+  su: '↑',
+  giu: '↓',
+  indietro: '←',
+  avanti: '→',
+  annulla: '↶',
+  mostra: '▴',
+  nascondi: '▾',
+  segue: '↳ ',
+  completa: '✓ ',
+  ripasso: '▶ ',
+  nota: '♪ ',
+  attenzione: '⚠ ',
+};
+const COME_PRIMA =
+  `#impostazioniBtn, nav i, nav svg, .segno svg, .titolo img { display: none !important }
+  .titolo { display: block !important }
+  .titolo h1 { font-size: 19px !important }
+  #driveBtn { font-size: 14px !important; padding-inline: 12px !important }
+  .segno { display: contents !important }
+  summary { list-style: inside disclosure-closed !important }
+  [open] > summary { list-style-type: disclosure-open !important }` +
+  Object.entries(CARATTERI)
+    .map(([n, c]) => `.segno-${n}::before { content: '${c}' }`)
+    .join('');
 const b_ =
   (n, o = {}) =>
   (p) =>
     p
-      .getByRole('button', { name: n, exact: true, ...o })
+      .getByRole('button', { name: nome(n), ...o })
       .first()
       .click();
 const in_ = (sel, n) => (p) =>
-  p.locator(sel).getByRole('button', { name: n, exact: true }).first().click();
+  p
+    .locator(sel)
+    .getByRole('button', { name: nome(n) })
+    .first()
+    .click();
 const chip = (n) => (p) => p.locator('.chip', { hasText: n }).first().click();
 const pezzo = (n) => (p) => p.locator('.pezzo', { hasText: n }).first().click();
 const drag =
@@ -95,11 +131,11 @@ const PERCORSI = {
     ],
     ['recap chiuso', (p) => p.locator('summary').click()],
     ['recap aperto', (p) => p.locator('summary').click()],
-    ['ripasso', b_('▶ Ripasso')],
+    ['ripasso', b_('Ripasso')],
     ['chiudi ripasso', (p) => p.keyboard.press('Escape')],
   ],
   struttura: [
-    ['nuova', b_('+ Nuova')],
+    ['nuova', b_('Nuova')],
     ['blues', (p) => p.getByText('Chorus Blues').click()],
     ['crea', b_('Crea sequenza')],
     ...['Break', 'Break', 'Send Out', 'Cambio Basic', 'Break'].map((n, i) => [
@@ -124,14 +160,14 @@ const PERCORSI = {
         await p.locator('dialog input').first().press('Enter');
       },
     ],
-    ['aggiungi sezione', b_('+ Sezione')],
+    ['aggiungi sezione', b_('Sezione')],
     [
       'aggiungi frase',
       (p) =>
         p
           .locator('dialog fieldset')
           .last()
-          .getByRole('button', { name: '+ Frase' })
+          .getByRole('button', { name: nome('Frase') })
           .click(),
     ],
     [
@@ -140,7 +176,7 @@ const PERCORSI = {
         p
           .locator('dialog fieldset')
           .last()
-          .getByRole('button', { name: '+ AABA' })
+          .getByRole('button', { name: nome('AABA') })
           .click(),
     ],
     [
@@ -160,7 +196,7 @@ const PERCORSI = {
           .click(),
     ],
     ['fatto', b_('Fatto')],
-    ['ripasso', b_('▶ Ripasso')],
+    ['ripasso', b_('Ripasso')],
     ['chiudi', (p) => p.keyboard.press('Escape')],
     [
       'duplica',
@@ -186,7 +222,7 @@ const PERCORSI = {
         await b_('Fatto')(p);
       },
     ],
-    ['aggiungi da pieno', chip('+ Chorus AABA')],
+    ['aggiungi da pieno', chip('Chorus AABA')],
     [
       'elimina tutto',
       async (p) => {
@@ -219,7 +255,7 @@ const PERCORSI = {
       },
     ],
     ['chiudi', (p) => p.keyboard.press('Escape')],
-    ['nuovo', b_('+ Nuovo')],
+    ['nuovo', b_('Nuovo')],
     [
       'salva',
       async (p) => {
@@ -243,7 +279,7 @@ const PERCORSI = {
         await b_('Salva passo')(p);
       },
     ],
-    ['nuovo', b_('+ Nuovo')],
+    ['nuovo', b_('Nuovo')],
     [
       'categoria nuova',
       async (p) => {
@@ -300,7 +336,7 @@ const PERCORSI = {
     [
       'usato',
       async (p) => {
-        await b_('+ Nuovo')(p);
+        await b_('Nuovo')(p);
         await p.locator('[name=nome]').fill('Usato');
         await b_('Salva passo')(p);
       },
@@ -344,9 +380,7 @@ for (const [largo, alto] of [
         p.on('pageerror', (e) => p.errori.push(String(e)));
         await p.addInitScript(fisso);
         await p.goto(url);
-        await p.addStyleTag({
-          content: '#impostazioniBtn{display:none!important}',
-        });
+        await p.addStyleTag({ content: COME_PRIMA });
         await p.evaluate(() => document.fonts.ready);
         return p;
       };
@@ -379,6 +413,39 @@ for (const [largo, alto] of [
           )
         ).map((s) => PNG.sync.read(s));
         const d = new PNG({ width: x.width, height: x.height });
+        // Accanto a un segno le lettere cadono su frazioni di pixel diverse:
+        // quei riquadri si lasciano fuori, tutto il resto deve coincidere.
+        const fuori = await n.evaluate(
+          (soloFinestra) => {
+            const o = soloFinestra
+              ? document.querySelector('dialog').getBoundingClientRect()
+              : { left: 0, top: 0 };
+            return [...document.querySelectorAll('.segno')].map((e) => {
+              const r = e.parentElement.getBoundingClientRect();
+              return [
+                r.left - o.left - 1,
+                r.top - o.top - 1,
+                r.right - o.left + 1,
+                r.bottom - o.top + 1,
+              ];
+            });
+          },
+          nome === 'passi' && SOLO_FINESTRA.includes(passo),
+        );
+        for (const [l, t, r, b] of fuori)
+          for (
+            let i = Math.max(0, Math.floor(t));
+            i < Math.min(x.height, b);
+            i++
+          )
+            for (const im of [x, y])
+              im.data.fill(
+                0,
+                (i * x.width + Math.min(x.width, Math.max(0, Math.floor(l)))) *
+                  4,
+                (i * x.width + Math.min(x.width, Math.max(0, Math.ceil(r)))) *
+                  4,
+              );
         const k = pixelmatch(x.data, y.data, d.data, x.width, x.height, {
           threshold: 0.1,
         });

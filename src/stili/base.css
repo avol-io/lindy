@@ -119,6 +119,26 @@
     flex: none;
     font-size: 19px;
   }
+  /* i disegni di app/ui/segno.tsx: grandi come il testo che accompagnano */
+  .segno {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.125em;
+  }
+  .segno svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .icona .segno,
+  #impostazioniBtn .segno {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: auto;
+  }
   button.mini {
     min-height: 36px;
     padding: 2px 12px;

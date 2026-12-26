@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { apri, useApp, type Contesto } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { tempi } from '../../i18n/testi';
@@ -21,10 +22,14 @@ export function VistaSequenze({ o, c }: { o: Sequenza; c: Contesto }) {
     brano &&
       (sicuro ? (
         <a href={link} target="_blank" rel="noopener noreferrer">
-          ♪ {brano}
+          <Segno n="nota" />
+          {brano}
         </a>
       ) : (
-        `♪ ${brano}`
+        <>
+          <Segno n="nota" />
+          {brano}
+        </>
       )),
     bpm && `${bpm} BPM`,
     bpm && t('sequenze.durata', { min: minuti(L.tot, bpm) }),
@@ -54,6 +59,7 @@ export function VistaSequenze({ o, c }: { o: Sequenza; c: Contesto }) {
           {t('sequenze.struttura')}
         </Tasto>
         <Tasto className="mini" onClick={() => apri({ tipo: 'ripasso' })}>
+          <Segno n="ripasso" />
           {t('sequenze.ripasso')}
         </Tasto>
       </div>

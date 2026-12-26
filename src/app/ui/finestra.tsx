@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useTesti } from '../../i18n';
 import { segnala } from '../../lib/non-salvato';
+import { Segno } from './segno';
 import { Tasto } from './tasto';
 
 /** C'è qualcosa di scritto e non ancora confermato? */
@@ -86,7 +87,7 @@ export function TitoloFinestra({
         aria-label={t('comuni.chiudi')}
         onClick={onChiudi}
       >
-        ×
+        <Segno n="chiudi" />
       </Tasto>
     </div>
   );

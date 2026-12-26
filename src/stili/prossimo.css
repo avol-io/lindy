@@ -126,9 +126,6 @@
     color: var(--ok);
     font-weight: 750;
   }
-  .chip.f-chiude span::before {
-    content: '✓ ';
-  }
   .chip.f-oltre {
     border-style: dashed;
   }

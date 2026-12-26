@@ -23,9 +23,10 @@
     color: var(--soft);
     line-height: 1.2;
   }
-  nav i {
-    font-style: normal;
-    font-size: 19px;
+  nav svg {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 2px;
   }
   nav button[aria-current='page'] {
     color: var(--link);
@@ -37,6 +38,34 @@
 @layer components {
   header {
     gap: 6px;
+  }
+  .titolo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .titolo img {
+    flex: none;
+    border-radius: 8px;
+  }
+  @media (max-width: 420px) {
+    .titolo h1 {
+      font-size: 17px;
+    }
+    #driveBtn {
+      font-size: 13px;
+      padding-inline: 8px;
+    }
+  }
+  @media (max-width: 375px) {
+    .titolo h1 {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 350px) {
+    .titolo h1 {
+      white-space: normal;
+    }
   }
   #impostazioniBtn {
     min-height: 38px;

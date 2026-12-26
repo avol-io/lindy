@@ -1,4 +1,5 @@
 // Recap grafico: curva aperta/chiusa sull'intera struttura musicale.
+import { Segno } from '../../app/ui/segno';
 import type { ReactNode } from 'react';
 import { cambiaUi, useApp } from '../../app/stato';
 import { useTesti } from '../../i18n';
@@ -174,7 +175,10 @@ export function Recap({ L }: { L: Disposizione }) {
       open={aperto}
       onToggle={(e) => cambiaUi({ recap: e.currentTarget.open })}
     >
-      <summary>{t('recap.titolo')}</summary>
+      <summary>
+        <Segno n="apri" />
+        {t('recap.titolo')}
+      </summary>
       <div className="lanes">
         <span style={{ top: 74 }}>{t('posizioni.aperta')}</span>
         <span style={{ top: 138 }}>{t('posizioni.chiusa')}</span>

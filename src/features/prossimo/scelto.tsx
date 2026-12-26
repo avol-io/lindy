@@ -1,5 +1,6 @@
 // Pannello del blocchetto toccato.
 import { trenino, type Contesto } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { avviso } from '../../i18n/testi';
@@ -23,7 +24,7 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
           aria-label={t('comuni.chiudi')}
           onClick={trenino.deseleziona}
         >
-          ×
+          <Segno n="chiudi" />
         </Tasto>
       </div>
       {it.st !== 'ok' && (
@@ -48,7 +49,7 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
           disabled={inCima}
           onClick={() => trenino.sposta(it.id, -1)}
         >
-          ←
+          <Segno n="indietro" />
         </Tasto>
         <Tasto
           className="icona"
@@ -56,7 +57,7 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
           disabled={inFondo}
           onClick={() => trenino.sposta(it.id, 1)}
         >
-          →
+          <Segno n="avanti" />
         </Tasto>
         {it.isBlock ? (
           <Tasto onClick={() => trenino.separa(it.id)}>
@@ -75,7 +76,7 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
                 disabled={it.durata <= 1}
                 onClick={() => trenino.durata(it.id, it.durata - 1)}
               >
-                −
+                <Segno n="meno" />
               </Tasto>
               <b>
                 {it.durata}
@@ -87,7 +88,7 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
                 disabled={it.durata >= 64}
                 onClick={() => trenino.durata(it.id, it.durata + 1)}
               >
-                +
+                <Segno n="piu" />
               </Tasto>
             </span>
             {it.dur && (

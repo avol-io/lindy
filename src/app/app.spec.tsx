@@ -170,7 +170,7 @@ describe('modifiche non salvate', () => {
 
   it('il Ripasso non si interrompe', async () => {
     render(<App />);
-    await premi('▶ Ripasso');
+    await premi('Ripasso');
     pronta('v1.1.0');
     expect(annuncio('v1.1.0')).not.toBeInTheDocument();
     await premi('Chiudi');

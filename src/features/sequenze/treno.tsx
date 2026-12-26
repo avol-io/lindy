@@ -1,4 +1,5 @@
 import { trenino, type Contesto } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { statoFrase } from '../../i18n/testi';
@@ -63,7 +64,10 @@ export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
                       </>
                     )}
                   </h4>
-                  <span className="stato">{statoFrase(t, f)}</span>
+                  <span className="stato">
+                    {f.stato === 'completa' && <Segno n="completa" />}
+                    {statoFrase(t, f)}
+                  </span>
                   {f.buchi.some((b) => b.mezzo) && (
                     <Tasto
                       className="mini"

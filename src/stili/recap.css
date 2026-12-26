@@ -10,6 +10,16 @@
     font-weight: 700;
     padding: 12px 0;
     cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .segno-apri {
+    transition: transform 0.15s;
+  }
+  [open] > summary .segno-apri {
+    transform: rotate(90deg);
   }
   .lanes {
     position: relative;
@@ -25,7 +35,7 @@
   .recap .scroll {
     overflow-x: auto;
   }
-  .recap svg {
+  .lanes svg {
     display: block;
     font-family: inherit;
   }
@@ -103,6 +113,16 @@
   .tocco {
     fill: transparent;
     cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .segno-apri {
+    transition: transform 0.15s;
+  }
+  [open] > summary .segno-apri {
+    transform: rotate(90deg);
   }
   .legenda {
     display: flex;

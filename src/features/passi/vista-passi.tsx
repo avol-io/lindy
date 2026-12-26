@@ -1,5 +1,6 @@
 // Elenco dei passi per categoria.
 import { apri, cambiaUi, useApp, useDb } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { catNome, rigaPasso } from '../../i18n/testi';
@@ -51,6 +52,7 @@ function Scheda({ s, db }: { s: Passo; db: Db }) {
           aria-expanded={aperto}
           onClick={() => cambiaUi({ video: aperto ? null : s.id })}
         >
+          {!aperto && <Segno n="ripasso" />}
           {aperto ? t('passi.videoChiudi') : t('passi.videoApri')}
         </Tasto>
       )}
@@ -116,6 +118,7 @@ export function VistaPassi() {
           className="main"
           onClick={() => apri({ tipo: 'passo', id: null })}
         >
+          <Segno n="piu" />
           {t('comuni.nuovo')}
         </Tasto>
       </div>

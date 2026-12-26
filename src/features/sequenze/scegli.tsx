@@ -1,4 +1,5 @@
 import { elementi, scegliAperto } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 
 /** Scelta della sequenza o del blocco da aprire, e pulsante per crearne uno. */
@@ -29,6 +30,7 @@ export const Scegli = ({
       </select>
     </label>
     <Tasto className="main" onClick={elementi.nuovo}>
+      <Segno n="piu" />
       {nuovo}
     </Tasto>
   </div>

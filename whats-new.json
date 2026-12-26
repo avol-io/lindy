@@ -1,5 +1,11 @@
 [
   {
+    "id": "icona-coppia",
+    "type": "improved",
+    "it": "L'app ha una nuova icona: una coppia che balla il Lindy Hop. La trovi anche accanto al titolo. Nuovi anche i simboli del menu in basso: un disco, due impronte e una scarpa da ballo. Ridisegnati nello stesso stile anche tutti i segni dei pulsanti.",
+    "en": "The app has a new icon: a couple dancing Lindy Hop. You also see it next to the title. The bottom menu has new symbols too: a record, two footprints and a dance shoe. All the button signs are redrawn in the same style."
+  },
+  {
     "id": "carica-file",
     "type": "new",
     "it": "Da ⚙ Impostazioni › Carica file unisci un file ai tuoi dati. Prima vedi che cosa si aggiunge e che cosa si sostituisce, e scegli tu che cosa prendere.",

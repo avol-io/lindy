@@ -7,6 +7,7 @@ import {
   useApp,
   type Contesto,
 } from '../../app/stato';
+import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti, type T } from '../../i18n';
 import { avviso, catNome } from '../../i18n/testi';
@@ -40,6 +41,7 @@ function Chip({ x, c }: { x: Suggerimento; c: Contesto }) {
     >
       <b>{x.nome}</b>
       <span>
+        {!c.blocco && x.tipo === 'chiude' && <Segno n="completa" />}
         {x.dur}
         {x.stima && '?'} ·{' '}
         {c.blocco ? t('prossimo.totale', { n: c.L.fine + x.dur }) : esito(t, x)}
@@ -184,10 +186,11 @@ export function Foglio({ c }: { c: Contesto }) {
         {TIPI_PARTE.map((x) => (
           <Tasto
             key={x}
-            className="chip"
+            className="chip block"
             onClick={() => struttura.aggiungiParte(x)}
           >
-            + {t(`parti.${x}`)}
+            <Segno n="piu" />
+            {t(`parti.${x}`)}
           </Tasto>
         ))}
       </div>
@@ -220,7 +223,7 @@ export function Foglio({ c }: { c: Contesto }) {
           disabled={!c.annullabile}
           onClick={trenino.annulla}
         >
-          ↶
+          <Segno n="annulla" />
         </Tasto>
         <Tasto
           className="icona"
@@ -228,7 +231,7 @@ export function Foglio({ c }: { c: Contesto }) {
           aria-expanded={!chiuso}
           onClick={() => cambiaUi({ chiuso: !chiuso })}
         >
-          {chiuso ? '▴' : '▾'}
+          <Segno n={chiuso ? 'mostra' : 'nascondi'} />
         </Tasto>
       </div>
       {!chiuso && corpo}
