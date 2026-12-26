@@ -39,17 +39,16 @@
   header {
     gap: 6px;
   }
-  .titolo {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .titolo img {
+  /* alto quanto il titolo e la riga di stato insieme */
+  .logo {
     flex: none;
-    border-radius: 8px;
+    width: 46px;
+    height: 46px;
+    margin-right: 3px;
+    border-radius: 11px;
   }
   @media (max-width: 420px) {
-    .titolo h1 {
+    header h1 {
       font-size: 17px;
     }
     #driveBtn {
@@ -58,12 +57,17 @@
     }
   }
   @media (max-width: 375px) {
-    .titolo h1 {
-      font-size: 16px;
+    header h1 {
+      font-size: 15px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      margin-right: 1px;
     }
   }
   @media (max-width: 350px) {
-    .titolo h1 {
+    header h1 {
       white-space: normal;
     }
   }

@@ -38,13 +38,11 @@ export function Intestazione() {
   const collegato = useApp((s) => s.collegato);
   return (
     <header>
+      <img className="logo" src={LOGO_URL} alt="" />
       <div className="flex-1">
-        <div className="titolo">
-          <img src={LOGO_URL} alt="" width="30" height="30" />
-          <h1>
-            Sequenze <span>Lindy Hop</span>
-          </h1>
-        </div>
+        <h1>
+          Sequenze <span>Lindy Hop</span>
+        </h1>
         <StatoDrive />
       </div>
       <Tasto id="driveBtn" onClick={drive.collegaOEsci}>

@@ -41,9 +41,8 @@ const CARATTERI = {
   attenzione: '⚠ ',
 };
 const COME_PRIMA =
-  `#impostazioniBtn, nav i, nav svg, .segno svg, .titolo img { display: none !important }
-  .titolo { display: block !important }
-  .titolo h1 { font-size: 19px !important }
+  `#impostazioniBtn, nav i, nav svg, .segno svg, .logo { display: none !important }
+  header h1 { font-size: 19px !important }
   #driveBtn { font-size: 14px !important; padding-inline: 12px !important }
   .segno { display: contents !important }
   summary { list-style: inside disclosure-closed !important }
