@@ -1,0 +1,87 @@
+# Una GitHub Release vX.Y.Z, creata da main, pubblica la produzione su
+# https://www.avol.io/lindy/ con GitHub Pages. A mano, con un tag, la ripubblica.
+#
+# Impostazioni del repo → Pages: origine "GitHub Actions".
+# Environments → github-pages: deve accettare i tag "v*" oltre a main.
+name: deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versione da ripubblicare (per esempio v1.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          errore() { echo "::error::$1"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            errore "Il tag deve essere vX.Y.Z, non $TAG. Le beta escono da sole da develop."
+          [ "$PRERELEASE" != true ] ||
+            errore "$TAG è segnata come pre-release: in produzione vanno solo release normali."
+          git rev-parse -q --verify "refs/tags/$TAG" > /dev/null ||
+            errore "Il tag $TAG non esiste."
+          git merge-base --is-ancestor "refs/tags/$TAG" origin/main ||
+            errore "$TAG non è su main: crea la release da main."
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  controlli:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/tags/${{ needs.tag.outputs.tag }}
+
+  pubblica:
+    needs: [tag, controlli]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+          fetch-depth: 0 # le novità si raggruppano leggendo i tag
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_CHANNEL: production
+          APP_VERSION: ${{ needs.tag.outputs.tag }}
+          APP_RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.tag.outputs.tag }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/lindy/
+      - id: pages
+        uses: actions/deploy-pages@v4

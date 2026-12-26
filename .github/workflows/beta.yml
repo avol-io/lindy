@@ -1,0 +1,106 @@
+# Ogni push su develop pubblica una beta:
+#   1. esegue i controlli (ci.yml);
+#   2. mette sul commit il tag vX.Y.Z-beta.N (scripts/next-beta.mjs);
+#   3. compila e invia il risultato al branch main di avol-io/lindy-beta, che
+#      Pages serve su https://www.avol.io/lindy-beta/.
+#
+# Si può avviare anche a mano su develop. Una ripetizione riusa il tag.
+#
+# Impostazioni di questo repo → Secrets and variables → Actions:
+#   secret LINDY_BETA_DEPLOY_KEY: chiave SSH privata; la pubblica è una deploy
+#     key con scrittura in lindy-beta (il GITHUB_TOKEN non può scrivere là);
+#   variabile NEXT_VERSION (facoltativa): X.Y.Z più alta della prossima minor.
+name: beta
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# Una alla volta, così due push non prendono lo stesso numero.
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  controlli:
+    if: github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/ci.yml
+
+  tag:
+    needs: controlli
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      release_url: ${{ steps.tag.outputs.release_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # servono tutti i tag
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: tag
+        env:
+          NEXT_VERSION: ${{ vars.NEXT_VERSION }}
+        run: |
+          tag=$(node scripts/next-beta.mjs)
+          if ! git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            git tag "$tag"
+            git push origin "refs/tags/$tag"
+          fi
+          # La pagina della versione: i commit dal tag precedente.
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if prima=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2> /dev/null); then
+            url="$url/compare/$prima...$tag"
+          else
+            url="$url/commits/$tag"
+          fi
+          echo "Beta $tag ($url)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release_url=$url" >> "$GITHUB_OUTPUT"
+
+  pubblica:
+    needs: tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+          fetch-depth: 0 # le novità si raggruppano leggendo i tag
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:beta
+        env:
+          APP_VERSION: ${{ needs.tag.outputs.tag }}
+          APP_RELEASE_URL: ${{ needs.tag.outputs.release_url }}
+      - uses: actions/checkout@v5
+        with:
+          repository: avol-io/lindy-beta
+          ref: main
+          ssh-key: ${{ secrets.LINDY_BETA_DEPLOY_KEY }}
+          path: lindy-beta
+      - name: Invia a lindy-beta
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          rsync -a --delete --exclude .git dist/lindy-beta/ lindy-beta/
+          cd lindy-beta
+          touch .nojekyll
+          printf '# Lindy Beta\n\nBuild %s, generata da https://github.com/%s.\nNon modificare a mano: ogni beta sostituisce tutto.\n' \
+            "$TAG" "$GITHUB_REPOSITORY" > README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m "$TAG"
+          git push origin HEAD:main
