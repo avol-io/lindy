@@ -76,6 +76,8 @@ interface Stato {
   busy: boolean;
   /** Codice dell'ultimo errore (drive.errori in i18n). */
   note: string | null;
+  /** Quando è riuscita l'ultima sincronizzazione, su questo dispositivo. */
+  ultimaSync: number | null;
   collegato: boolean;
   ricordato: boolean;
   /** Cambia quando il punto di lavoro va portato sullo schermo. */
@@ -85,6 +87,7 @@ interface Stato {
 // ---------- Copia sul dispositivo ----------
 const KEY = chiave('data');
 const APERTI = KEY + '.aperti';
+const ULTIMA = chiave('ultima-sync');
 
 // Copia di sicurezza prima di passare al nuovo formato.
 function copiaV1(doc: unknown, dove: 'dispositivo' | 'drive') {
@@ -114,6 +117,22 @@ function leggiAperti(): Stato['cur'] {
     return { sequenze: a?.sequenze ?? null, blocchi: a?.blocchi ?? null };
   } catch {
     return { sequenze: null, blocchi: null };
+  }
+}
+function leggiUltima(): number | null {
+  try {
+    return Number(localStorage.getItem(ULTIMA)) || null;
+  } catch {
+    return null;
+  }
+}
+function sincronizzato() {
+  const adesso = Date.now();
+  set({ ultimaSync: adesso });
+  try {
+    localStorage.setItem(ULTIMA, String(adesso));
+  } catch {
+    /* solo una comodità */
   }
 }
 function persist() {
@@ -148,6 +167,7 @@ const iniziale = (): Stato => ({
   dlg: null,
   busy: false,
   note: null,
+  ultimaSync: leggiUltima(),
   collegato: connected(),
   ricordato: remembered(),
   mostra: 0,
@@ -572,6 +592,7 @@ export async function sync(): Promise<void> {
     if (!remote.id || !same(get().D, remote.doc))
       await writeRemote(remote.id, get().D);
     if (at === rev) set({ pending: false });
+    sincronizzato();
     persist();
   } catch (e) {
     fail(e);
@@ -582,6 +603,15 @@ export async function sync(): Promise<void> {
     again = false;
     void sync();
   }
+}
+const PAUSA_RITORNO = 5 * 60_000;
+/** Al ritorno in primo piano: solo se c'è qualcosa da salvare o è passato abbastanza tempo. */
+export function alRitorno() {
+  const { pending, ultimaSync } = get();
+  const recente =
+    ultimaSync !== null && Math.abs(Date.now() - ultimaSync) < PAUSA_RITORNO;
+  if (pending || !recente) void sync();
+  else statoDrive(); // l'accesso può essere scaduto nel frattempo
 }
 export const drive = {
   collegaOEsci() {
@@ -594,7 +624,8 @@ export const drive = {
       void sync();
     }, fail);
   },
-  riprova: () => (connected() ? void sync() : drive.collegaOEsci()),
+  /** Se l'accesso è scaduto lo chiede di nuovo, poi sincronizza. */
+  sincronizzaOra: () => (connected() ? void sync() : drive.collegaOEsci()),
 };
 
 // ---------- Avvio ----------
@@ -612,7 +643,7 @@ export function avvia() {
     nulla();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void sync();
+    if (!document.hidden) alRitorno();
   });
   addEventListener('online', () => void sync());
   void sync();

@@ -1,23 +1,17 @@
 import { useTesti } from '../i18n';
-import { it } from '../i18n/it';
 import { IS_BETA, LOGO_URL } from '../lib/build-info';
 import { apri, drive, useApp } from './stato';
 import { Segno } from './ui/segno';
+import { useErroreDrive } from './testo-drive';
 import { Tasto } from './ui/tasto';
-
-type Errore = keyof typeof it.drive.errori;
-const isErrore = (k: string): k is Errore => k in it.drive.errori;
 
 /** A che punto è il salvataggio, in una riga. */
 function StatoDrive() {
   const { t } = useTesti();
-  const { note, pending, busy, collegato, ricordato } = useApp();
+  const { pending, busy, collegato, ricordato } = useApp();
+  const errore = useErroreDrive();
   const testo = () => {
-    if (note)
-      return (
-        t(`drive.errori.${isErrore(note) ? note : 'altro'}`) +
-        (pending ? t('drive.restano') : ' ')
-      );
+    if (errore) return errore + (pending ? t('drive.restano') : ' ');
     if (busy) return t('drive.sincronizza');
     if (collegato) return pending ? t('drive.daSalvare') : t('drive.salvato');
     return ricordato ? t('drive.accedi') : t('drive.soloQui');
@@ -26,8 +20,8 @@ function StatoDrive() {
     <p id="status" role="status">
       {IS_BETA && <small className="beta">Beta</small>}
       {testo()}
-      {note && !busy && (
-        <Tasto onClick={drive.riprova}>{t('drive.riprova')}</Tasto>
+      {errore && !busy && (
+        <Tasto onClick={drive.sincronizzaOra}>{t('drive.riprova')}</Tasto>
       )}
     </p>
   );

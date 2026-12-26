@@ -1,5 +1,11 @@
 [
   {
+    "id": "sincronizza-ora",
+    "type": "new",
+    "it": "In Impostazioni trovi \"Sincronizza ora\", con l'ora dell'ultima sincronizzazione con Google Drive. Quando torni sull'app, la sincronizzazione parte solo se hai modifiche da salvare o se sono passati almeno 5 minuti.",
+    "en": "Settings now has \"Sync now\", with the time of the last Google Drive sync. When you return to the app, it only syncs if you have changes to save or at least 5 minutes have passed."
+  },
+  {
     "id": "icona-coppia",
     "type": "improved",
     "it": "L'app ha una nuova icona: una coppia che balla il Lindy Hop. La trovi anche accanto al titolo. Nuovi anche i simboli del menu in basso: un disco, due impronte e una scarpa da ballo. Ridisegnati nello stesso stile anche tutti i segni dei pulsanti.",

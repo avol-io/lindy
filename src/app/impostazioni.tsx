@@ -8,6 +8,7 @@ import {
 } from '../lib/preferenze';
 import { DatiSuFile } from '../features/scambio/dati-su-file';
 import { chiudi, vai } from './stato';
+import { Sincronizza } from './sincronizza';
 import { TitoloFinestra } from './ui/finestra';
 import { Tasto } from './ui/tasto';
 
@@ -45,6 +46,7 @@ export function Impostazioni() {
           <option value="scuro">{t('impostazioni.temaScuro')}</option>
         </select>
       </label>
+      <Sincronizza />
       <DatiSuFile />
       <Tasto
         onClick={() => {

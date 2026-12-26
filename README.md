@@ -42,6 +42,7 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 - L'app crea nel tuo Drive il file `Lindy Hop - dati app.json`. La beta ne usa un altro, `Lindy Hop Beta - dati app.json`, che la prima volta parte da una copia del primo: ciò che fai in beta non arriva in produzione. Puoi spostarlo o rinominarlo; se lo elimini, l'app ne crea un altro dai dati del dispositivo.
 - Il permesso `drive.file` riguarda solo i file creati dall'app: il resto del Drive non è accessibile.
 - Il file contiene sequenze, blocchi, categorie, passi tuoi e passi di default modificati. Gli altri passi di default stanno nell'app, in `public/base/`.
+- La sincronizzazione parte all'avvio, dopo ogni modifica e quando torna la rete. Quando riporti l'app in primo piano parte solo se ci sono modifiche da salvare o se sono passati 5 minuti. Per forzarla: ⚙ › **Sincronizza ora**.
 - Una copia resta nel browser, così le modifiche non si perdono se Drive non risponde.
 - Se modifichi da due dispositivi, per ogni passo, blocco o sequenza vale la modifica più recente.
 - L'accesso a Google dura circa un'ora. Poi serve un clic su "Collega Google Drive"; intanto le modifiche restano sul dispositivo.

@@ -107,3 +107,37 @@ it('un file illeggibile non si sovrascrive', async () => {
   expect(useApp.getState().note).toBe('format');
   expect(scritture).toEqual([]);
 });
+it('al ritorno in primo piano sincronizza solo con modifiche o dopo 5 minuti', async () => {
+  file.p = { app: 'lindy-hop', doc: con('Vera') };
+  const { sync, alRitorno, useApp } = await app('production');
+  await sync();
+  const ultima = useApp.getState().ultimaSync!;
+  expect(ultima).toBeGreaterThan(0);
+  const rete = vi.fn(async (url: string, o?: RequestInit) => finto(url, o));
+  vi.stubGlobal('fetch', rete);
+  const finita = () =>
+    vi.waitFor(() => expect(useApp.getState().busy).toBe(false));
+
+  alRitorno();
+  expect(rete).not.toHaveBeenCalled();
+
+  useApp.setState({ pending: true });
+  alRitorno();
+  expect(rete).toHaveBeenCalled();
+  await finita();
+  expect(useApp.getState().pending).toBe(false);
+
+  rete.mockClear();
+  useApp.setState({ ultimaSync: Date.now() - 5 * 60_000 });
+  alRitorno();
+  expect(rete).toHaveBeenCalled();
+  await finita();
+});
+it('una sincronizzazione fallita non conta come ultima', async () => {
+  localStorage.clear();
+  file.p = { app: 'lindy-hop', doc: { v: 99 } };
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const { sync, useApp } = await app('production');
+  await sync();
+  expect(useApp.getState().ultimaSync).toBeNull();
+});

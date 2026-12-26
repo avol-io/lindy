@@ -87,6 +87,17 @@ describe('novità e aggiornamenti', () => {
     expect(update.useUpdate.getState().seen).toBe('v0.8.0');
   });
 
+  it('"Sincronizza ora" compare solo a chi usa Drive', async () => {
+    render(<App />);
+    await premi('Impostazioni');
+    const tasto = () =>
+      screen.queryByRole('button', { name: 'Sincronizza ora' });
+    expect(tasto()).not.toBeInTheDocument();
+    act(() => useApp.setState({ ricordato: true, ultimaSync: Date.now() }));
+    expect(tasto()).toBeInTheDocument();
+    expect(screen.getByText(/^Ultima sincronizzazione: /)).toBeInTheDocument();
+  });
+
   it('da Impostazioni si arriva alla pagina Novità', async () => {
     render(<App />);
     await premi('Impostazioni');
