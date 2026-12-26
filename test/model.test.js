@@ -1,48 +1,80 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seed, merge, same, sanitize, walk, run, durText } from '../js/model.js';
+import { seed, merge, same, sanitize, resolve, run, usedIn, DEFAULT_PASSI } from '../js/model.js';
 
-const st = (db, items) => walk(db, items).out.map(r => r.st);
-function full() {
-  const db = seed();
-  const set = (id, durata, da, a) => Object.assign(db.passi.find(p => p.id === id), { durata, da, a });
-  set('P1', 8, 'chiusa', 'aperta'); set('P2', 6, 'aperta', 'aperta'); set('P4', 6, 'aperta', 'chiusa'); set('P5', 2, 'ovunque', 'come partenza');
-  return db;
-}
+const chain = (db, refs) => { let pos = 'libera'; return refs.map(ref => { const r = run(db, { ref }, pos); pos = r.to; return r.st; }); };
+const v1 = () => ({
+  v: 1, tomb: { X: 3 },
+  passi: [
+    { id: 'P1', nome: 'Send Out', durata: '', da: 'chiusa', a: 'aperta', desc: '', upd: 0 },
+    { id: 'P2', nome: 'Mio cambio', durata: 10, da: 'aperta', a: '', desc: '', upd: 5 },
+    { id: 'P9', nome: 'Extra', durata: '', da: '', a: '', desc: '', upd: 4 },
+  ],
+  blocchi: [{ id: 'B1', nome: 'B', items: ['P1', 'P2'], upd: 2 }],
+  sequenze: [{ id: 'S1', nome: 'S', items: ['B1', 'P2', 'P1', 'P9'], upd: 3 }],
+});
+
 test('i dati mancanti danno "da verificare", mai "si collega"', () => {
-  assert.deepEqual(st(seed(), ['P1', 'P2', 'P3', 'P4']), ['ok', 'ok', 'unk', 'unk']);
+  const d = seed();
+  d.passi.push({ id: 'N', nome: 'N', cat: 'base', durata: '', da: '', a: '', desc: '', upd: 1 });
+  assert.deepEqual(chain(resolve(d), ['P1', 'N', 'P2']), ['ok', 'unk', 'unk']);
 });
 test('posizioni diverse interrompono la sequenza', () => {
-  assert.deepEqual(st(full(), ['P1', 'P1']), ['ok', 'bad']);
-  assert.deepEqual(st(full(), ['P1', 'P2', 'P4', 'P1']), ['ok', 'ok', 'ok', 'ok']);
+  const db = resolve(seed());
+  assert.deepEqual(chain(db, ['P1', 'P1']), ['ok', 'bad']);
+  assert.deepEqual(chain(db, ['P1', 'P2', 'P4', 'P1']), ['ok', 'ok', 'ok', 'ok']);
 });
 test('"ovunque" mantiene la posizione, anche a inizio sequenza', () => {
-  assert.deepEqual(st(full(), ['P5', 'P1', 'P5', 'P2']), ['ok', 'ok', 'ok', 'ok']);
-  assert.deepEqual(st(full(), ['P1', 'P5', 'P1']), ['ok', 'ok', 'bad']);
+  const db = resolve(seed());
+  assert.deepEqual(chain(db, ['P5', 'P1', 'P5', 'P2']), ['ok', 'ok', 'ok', 'ok']);
+  assert.deepEqual(chain(db, ['P1', 'P5', 'P1']), ['ok', 'ok', 'bad']);
 });
 test('un blocco si controlla passo per passo', () => {
-  const db = full();
-  db.blocchi.push({ id: 'BX', nome: 'X', items: ['P1', 'P1'], upd: 1 });
-  assert.equal(run(db, 'BX', 'chiusa').st, 'bad');
-});
-test('durata in tempi e ottave', () => {
-  const segs = walk(full(), ['P1', 'P2', 'P5', 'P3']).out.flatMap(r => r.segs);
-  assert.equal(durText(segs), '16 tempi (2 ottave), più 1 passo con durata da precisare');
+  const d = seed();
+  d.blocchi.push({ id: 'BX', nome: 'X', items: [{ ref: 'P1' }, { ref: 'P1' }], upd: 1 });
+  assert.equal(run(resolve(d), { ref: 'BX' }, 'chiusa').st, 'bad');
 });
 test('unione: vince la modifica più recente e le eliminazioni restano', () => {
   const a = seed(), b = seed();
-  a.passi[0] = { ...a.passi[0], nome: 'vecchio', upd: 5 };
-  b.passi[0] = { ...b.passi[0], nome: 'nuovo', upd: 9 };
-  b.passi.splice(5, 1); b.tomb.P6 = 7;
-  a.sequenze.push({ id: 'S2', nome: 'mia', items: [], upd: 3 });
+  a.passi.push({ ...DEFAULT_PASSI[0], nome: 'vecchio', upd: 5 });
+  b.passi.push({ ...DEFAULT_PASSI[0], nome: 'nuovo', upd: 9 });
+  b.blocchi = []; b.tomb.B2 = 7;
+  a.categorie.push({ id: 'C1', nome: 'Charleston', upd: 3 });
   for (const m of [merge(a, b), merge(b, a)]) {
-    assert.equal(m.passi.find(p => p.id === 'P1').nome, 'nuovo');
-    assert.ok(!m.passi.some(p => p.id === 'P6'));
-    assert.ok(m.sequenze.some(s => s.id === 'S2'));
+    assert.equal(resolve(m).passi.find(p => p.id === 'P1').nome, 'nuovo');
+    assert.ok(!m.blocchi.some(p => p.id === 'B2'));
+    assert.ok(resolve(m).categorie.some(s => s.id === 'C1'));
   }
   assert.ok(same(merge(a, b), merge(b, a)));
 });
-test('un file non riconosciuto viene rifiutato', () => {
-  assert.throws(() => sanitize({ ciao: 1 }));
-  assert.throws(() => sanitize(null));
+test('unione: a parità di data il risultato non dipende dal lato', () => {
+  const a = seed(), b = seed();
+  a.sequenze[0].nome = 'uno'; b.sequenze[0].nome = 'due';
+  assert.ok(same(merge(a, b), merge(b, a)));
 });
+test('un default modificato si ripristina su tutti i dispositivi', () => {
+  const a = seed(), b = seed();
+  a.passi.push({ ...DEFAULT_PASSI[0], durata: 10, upd: 5 });
+  b.tomb.P1 = 6;
+  assert.equal(resolve(a).passi[0].durata, 10);
+  const m = merge(a, b);
+  assert.equal(m.passi.length, 0);
+  assert.equal(resolve(m).passi[0].durata, 8);
+});
+test('i default non modificati non finiscono nel documento', () => assert.deepEqual(seed().passi, []));
+test('un file non riconosciuto viene rifiutato', () => {
+  for (const x of [{ ciao: 1 }, null, { v: 3 }, { v: 1 }]) assert.throws(() => sanitize(x), { code: 'format' });
+});
+test('migrazione v1: conserva le modifiche, completa i vuoti, dispone nelle frasi', () => {
+  const m = sanitize(v1());
+  assert.deepEqual(m.passi.map(p => [p.id, p.durata, p.da, p.a]), [['P2', 10, 'aperta', 'aperta'], ['P9', '', '', '']]);
+  const f = m.sequenze[0].sezioni[0].parti[0].frasi;
+  assert.deepEqual(f.map(x => x.items.map(i => [i.ref, i.t])), [[['B1', 0], ['P2', 18], ['P1', 28]], [['P9', 4]], [], []]);
+  assert.equal(m.tomb.X, 3);
+  assert.ok(same(m, sanitize(JSON.parse(JSON.stringify(m)))));
+});
+test('migrazione v1 su due dispositivi e poi unione: nessun doppione', () => {
+  const m = sanitize(v1());
+  assert.ok(same(merge(m, sanitize(v1())), m));
+});
+test('dove è usato un passo', () => assert.deepEqual(usedIn(resolve(sanitize(v1())), 'P2'), ['B', 'S']));

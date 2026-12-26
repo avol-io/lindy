@@ -1,6 +1,6 @@
 # Sequenze Lindy Hop
 
-Web app per raccogliere i passi, riunirli in blocchi riutilizzabili e comporre sequenze. Dopo ogni passo mostra quali possono seguire, in base alla posizione (aperta o chiusa).
+Web app per il telefono: componi sequenze di Lindy Hop dentro la struttura musicale (frasi, Chorus, sezioni). Ogni frase è un vagone che si riempie; l'app mostra quanto manca, quali passi si collegano e quali chiudono la frase.
 
 È un sito statico: nessun server, nessuna dipendenza, nessuna compilazione.
 
@@ -9,9 +9,17 @@ Web app per raccogliere i passi, riunirli in blocchi riutilizzabili e comporre s
 Serve [Node.js](https://nodejs.org).
 
     npm start     # apre il sito su http://localhost:5173
-    npm test      # prova le regole di compatibilità e l'unione dei dati
+    npm test      # prova regole, trenino, migrazione e unione dei dati
 
 Aprire `index.html` con un doppio clic non funziona: serve un indirizzo `http://`.
+
+## Come si usa
+
+- **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Da **Struttura** aggiungi Chorus, frasi e sezioni.
+- I chip di **Prossimo** aggiungono in fondo. Tocca un buco per riempirlo, o un passo per inserire prima o dopo.
+- Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
+- **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
+- Per installarla sul telefono apri il menu del browser e scegli "Aggiungi a schermata Home". Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 
 ## Collegare Google Drive
 
@@ -28,6 +36,7 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 
 - L'app crea nel tuo Drive il file `Lindy Hop - dati app.json`. Puoi spostarlo o rinominarlo; se lo elimini, l'app ne crea un altro dai dati del dispositivo.
 - Il permesso `drive.file` riguarda solo i file creati dall'app: il resto del Drive non è accessibile.
+- Il file contiene sequenze, blocchi, categorie, passi tuoi e passi di default modificati. Gli altri passi di default stanno nell'app.
 - Una copia resta nel browser, così le modifiche non si perdono se Drive non risponde.
 - Se modifichi da due dispositivi, per ogni passo, blocco o sequenza vale la modifica più recente.
 - L'accesso a Google dura circa un'ora. Poi serve un clic su "Collega Google Drive"; intanto le modifiche restano sul dispositivo.
@@ -39,12 +48,4 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 - "Come alla partenza" vuol dire che il passo non cambia posizione.
 - Se manca un dato, il collegamento è "da verificare", mai dato per buono.
 
-## File
-
-| File | Contenuto |
-|---|---|
-| `js/model.js` | Dati iniziali, regole, durata, unione delle copie |
-| `js/drive.js` | Accesso a Google e file su Drive |
-| `js/app.js` | Interfaccia |
-| `js/config.js` | Client ID e nome del file |
-| `test/` | Prove automatiche |
+Architettura, vocabolario e decisioni di progetto sono in [CLAUDE.md](CLAUDE.md).
