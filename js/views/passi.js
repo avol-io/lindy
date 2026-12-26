@@ -1,6 +1,6 @@
 // Elenco dei passi per categoria, scheda del passo, gestione categorie.
 import { stepLine, isDefault, usedIn } from '../model.js';
-import { esc, tinta, tasto, campo, catNome } from '../util.js';
+import { esc, tinta, tasto, campo, catNome, youtube } from '../util.js';
 import { titoloDlg } from './sequenza.js';
 
 export function elenco({ db, D, ui }) {
@@ -14,7 +14,8 @@ export function elenco({ db, D, ui }) {
     return `<section class="gruppo"><h2>${esc(catNome(db, k))} <span class="soft">${x.length}</span></h2><div class="cards">${x.map(s => {
       const miss = [!s.durata && 'durata', !s.da && 'partenza', !s.a && 'arrivo'].filter(Boolean);
       const mod = isDefault(s.id) && D.passi.some(z => z.id === s.id);
-      return `<button type="button" class="card ${tinta(db, k)}" data-do="editStep" data-id="${esc(s.id)}"><b>${esc(s.nome)}</b>${mod ? '<span class="tag">modificato</span>' : ''}<span>${esc(stepLine(s))}</span>${s.desc ? `<span class="soft">${esc(s.desc)}</span>` : ''}${miss.length ? `<span class="bad">Da completare: ${miss.join(', ')}</span>` : ''}</button>`;
+      const v = youtube(s.video || ''), on = v && ui.video === s.id;
+      return `<article class="card ${tinta(db, k)}"><button type="button" class="apri" data-do="editStep" data-id="${esc(s.id)}" aria-label="Modifica ${esc(s.nome)}"><b>${esc(s.nome)}</b>${mod ? '<span class="tag">modificato</span>' : ''}<span>${esc(stepLine(s))}</span>${s.desc ? `<span class="soft">${esc(s.desc)}</span>` : ''}${miss.length ? `<span class="bad">Da completare: ${miss.join(', ')}</span>` : ''}</button>${on ? `<iframe class="video" src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&amp;playsinline=1${v.inizio ? `&amp;start=${v.inizio}` : ''}" title="Video: ${esc(s.nome)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ''}${v ? tasto('video', on ? 'Chiudi video' : '▶ Guarda il video', `data-id="${esc(s.id)}" aria-expanded="${!!on}"`, 'mini') : ''}</article>`;
     }).join('')}</div></section>`;
   }).join('') || `<p class="empty">${q ? 'Nessun passo trovato.' : 'Nessun passo in questa categoria.'}</p>`;
 }
@@ -33,6 +34,7 @@ export function schedaPasso({ db, D }, s, conferma, msg = '') {
   <div class="two"><label>Parte da<select name="da">${opz([['', 'Da precisare'], ['aperta', 'Aperta'], ['chiusa', 'Chiusa'], ['ovunque', 'Ovunque']], s.da)}</select></label>
   <label>Arriva a<select name="a">${opz([['', 'Da precisare'], ['aperta', 'Aperta'], ['chiusa', 'Chiusa'], ['come partenza', 'Come alla partenza']], s.a)}</select></label></div>
   <label>Descrizione<textarea name="desc" rows="3">${esc(s.desc)}</textarea></label>
+  ${campo('video', 'Video YouTube (facoltativo)', s.video, 'inputmode="url" maxlength="300" placeholder="https://youtu.be/…"')}
   <button class="main">Salva passo</button><div class="row">${mod ? tasto('ripristina', 'Ripristina originale') : ''}${s.id && !def ? tasto('delStep', conferma ? 'Conferma: elimina' : 'Elimina', '', 'warn') : ''}</div><p class="bad" role="alert">${esc(msg)}</p></form>`;
 }
 export function categorie({ db }) {

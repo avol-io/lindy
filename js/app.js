@@ -8,7 +8,7 @@ import { vistaBlocco } from './views/blocchi.js';
 import { recap } from './views/recap.js';
 import { ripasso } from './views/ripasso.js';
 import { trascinabile } from './drag.js';
-import { tasto } from './util.js';
+import { tasto, youtube } from './util.js';
 
 // ---------- Stato ----------
 const KEY = 'lindy-hop.data', VISTE = ['sequenze', 'blocchi', 'passi'];
@@ -118,7 +118,7 @@ $('dlg').addEventListener('close', () => { dlg = null; arm = false; lock?.releas
 // ---------- Azioni ----------
 function sezioni(f) { change(s => f(s.sezioni)); if (dlg?.tipo === 'struttura') drawDlg(); }
 const acts = {
-  view(b) { view = b.dataset.v; nulla(); history.replaceState(null, '', '#' + view); render(); scrollTo(0, 0); },
+  view(b) { view = b.dataset.v; ui.video = null; nulla(); history.replaceState(null, '', '#' + view); render(); scrollTo(0, 0); },
   drive() { connected() ? (disconnect(), showStatus()) : connect().then(() => { note = ''; sync(); }, fail); },
   retry() { connected() ? sync() : acts.drive(); },
   close: chiudi,
@@ -189,6 +189,7 @@ const acts = {
   editStep(b) { apri('passo', b.dataset.id); },
   ripristina() { remove('passi', dlg.id); chiudi(); },
   delStep(b) { const u = VP.usoDi(resolve(D), dlg.id); if (u) return avvisa(u); if (chiediConferma(b)) { remove('passi', dlg.id); chiudi(); } },
+  video(b) { ui.video = ui.video === b.dataset.id ? null : b.dataset.id; render(); },
   catFiltro(b) { ui.cat = b.dataset.k; render(); },
   categorie() { apri('categorie'); },
   catVia(b) { if (resolve(D).passi.some(s => s.cat === b.dataset.id)) return; remove('categorie', b.dataset.id); if (ui.cat === b.dataset.id) ui.cat = ''; drawDlg(); },
@@ -197,9 +198,10 @@ const forms = {
   nuova(v) { const id = newId('sequenze'); salva('sequenze', { id, nome: v.nome, brano: { titolo: '', link: '', bpm: '' }, sezioni: [{ id: newId('sezione'), nome: 'Tema', parti: [newParte(v.tipo)] }] }); cur.sequenze = id; nulla(); chiudi(); },
   dettagli(v) { const o = obj(); salva(view, view === 'blocchi' ? { ...o, nome: v.nome } : { ...o, nome: v.nome, brano: { titolo: v.titolo, link: v.link, bpm: +v.bpm || '' } }); chiudi(); },
   passo(v) {
+    if (v.video && !youtube(v.video)) return avvisa('Il link non è di un video YouTube.');
     let cat = v.cat;
     if (cat === '+') { if (!v.catNome) return avvisa('Scrivi il nome della nuova categoria.'); cat = nuovaCat(v.catNome); }
-    salva('passi', { id: dlg.id || newId('passi'), nome: v.nome, cat, durata: +v.durata || '', da: v.da, a: v.a, desc: v.desc }); chiudi();
+    salva('passi', { id: dlg.id || newId('passi'), nome: v.nome, cat, durata: +v.durata || '', da: v.da, a: v.a, desc: v.desc, ...(v.video && { video: v.video }) }); chiudi();
   },
   categoria(v) { nuovaCat(v.nome); drawDlg(); $('dlg').querySelector('[name=nome]').focus(); },
 };

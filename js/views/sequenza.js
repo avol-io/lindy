@@ -13,6 +13,16 @@ const STATO = {
 export const statoFrase = f => STATO[f.stato](f) + (f.oltre && !f.troppo ? `, +${f.oltre} oltre` : '');
 
 // Un vagone: la frase divisa in righe, ogni pezzo largo quanto i suoi tempi.
+// I passi dentro un blocco, limitati al tratto [s, e) visibile in quella riga.
+function dentro(db, i, s, e) {
+  let t = i.start;
+  return `<span class="dentro">${i.segs.map(g => {
+    const a = t, b = t += g.dur;
+    if (b <= s || a >= e) return '';
+    const l = Math.max(a, s), r = Math.min(b, e);
+    return `<span class="${tinta(db, g.s.cat)} ${g.st}" style="left:${(l - s) / (e - s) * 100}%;width:${(r - l) / (e - s) * 100}%"><span>${a < s ? '↳ ' : ''}${esc(g.s.nome)}</span><i>${g.st === 'bad' ? '⚠ ' : ''}${g.dur}${g.stima ? '?' : ''}</i></span>`;
+  }).join('')}</span>`;
+}
 export function vagone(f, { db, L, ui, largo, dove, blocco }) {
   const riga = blocco ? (largo ? 32 : 16) : Math.min(f.len, largo ? 32 : 16);
   let righe = '';
@@ -33,7 +43,7 @@ export function vagone(f, { db, L, ui, largo, dove, blocco }) {
       const sotto = doppia && Math.max(i.start, a) < fineA;
       if (!sotto) fineA = i.end;
       const segue = i.start < a, cat = i.isBlock ? 'blocchi' : i.segs[0].s.cat;
-      html += `<button type="button" class="pezzo ${tinta(db, cat)} ${i.id === ui.sel ? 'sel' : ''} ${i.conflitto ? 'conf' : ''} ${i.st} ${segue ? 'segue' : ''} ${i.end > z ? 'continua' : ''} ${sotto ? 'sotto' : ''}" style="${box(i.start, i.end)}" data-do="sel" data-id="${esc(i.id)}" ${segue ? 'tabindex="-1" aria-hidden="true"' : `aria-pressed="${i.id === ui.sel}" aria-label="${esc(i.name)}, ${tempi(i.durata)}${i.st === 'bad' ? ', non si collega' : i.st === 'unk' ? ', da verificare' : ''}"`}><b>${segue ? '↳ ' : ''}${esc(i.name)}</b><small>${i.st === 'bad' ? '⚠ ' : ''}${i.durata}${i.stima ? '?' : ''}</small></button>`;
+      html += `<button type="button" class="pezzo ${i.isBlock ? 'blocco' : ''} ${tinta(db, cat)} ${i.id === ui.sel ? 'sel' : ''} ${i.conflitto ? 'conf' : ''} ${i.st} ${segue ? 'segue' : ''} ${i.end > z ? 'continua' : ''} ${sotto ? 'sotto' : ''}" style="${box(i.start, i.end)}" data-do="sel" data-id="${esc(i.id)}" ${segue ? 'tabindex="-1" aria-hidden="true"' : `aria-pressed="${i.id === ui.sel}" aria-label="${esc(i.name)}, ${tempi(i.durata)}${i.isBlock ? `: ${esc(i.segs.map(g => g.s.nome).join(', '))}` : ''}${i.st === 'bad' ? ', non si collega' : i.st === 'unk' ? ', da verificare' : ''}"`}><b>${segue ? '↳ ' : ''}${esc(i.name)}</b><small>${i.st === 'bad' ? '⚠ ' : ''}${i.durata}${i.stima ? '?' : ''}</small>${i.isBlock ? dentro(db, i, Math.max(i.start, a), Math.min(i.end, z)) : ''}</button>`;
     });
     const qui = dove?.fid === f.id && dove.t >= r && dove.t < r + w ? `<i class="cursore" style="left:${(dove.t - r) / w * 100}%"></i>` : '';
     righe += `<div class="riga ${doppia ? 'doppia' : ''}" style="width:${w / riga * 100}%;--n:${w / 8}">${html}${qui}</div>`;

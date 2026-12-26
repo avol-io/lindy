@@ -18,6 +18,7 @@ Aprire `index.html` con un doppio clic non funziona: serve un indirizzo `http://
 - **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Da **Struttura** aggiungi Chorus, frasi e sezioni.
 - I chip di **Prossimo** aggiungono in fondo. Tocca un buco per riempirlo, o un passo per inserire prima o dopo.
 - Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
+- A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
 - Per installarla sul telefono apri il menu del browser e scegli "Aggiungi a schermata Home". Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 

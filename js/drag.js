@@ -2,6 +2,18 @@
 const ATTESA = 300, SOGLIA = 6;
 
 // trova(el, x) → destinazione o null; mostra(dest) evidenzia; fine(id, dest) applica.
+// Elemento sotto il dito; tra una riga e l'altra vale la riga più vicina.
+function vicino(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el || el.closest('.pezzo,.buco,.foglio,nav')) return el;
+  let riga = null, min = 60;
+  for (const r of document.querySelectorAll('.riga')) {
+    const b = r.getBoundingClientRect(), d = Math.max(b.top - y, y - b.bottom, 0);
+    if (d < min) { min = d; riga = r; }
+  }
+  return riga && [...riga.querySelectorAll('.pezzo,.buco')].find(e => { const b = e.getBoundingClientRect(); return x >= b.left && x <= b.right; }) || null;
+}
+
 export function trascinabile(root, { trova, mostra, fine }) {
   let g = null, raf = 0, ignora = false;
   const via = () => {
@@ -14,7 +26,7 @@ export function trascinabile(root, { trova, mostra, fine }) {
   };
   const muovi = () => {
     g.fant.style.transform = `translate(${g.x - g.dx}px,${g.y - g.dy}px)`;
-    const el = document.elementFromPoint(g.x, g.y);
+    const el = vicino(g.x, g.y);
     g.dest = el ? trova(el, g.x, g.id) : null;
     mostra(g.dest);
   };

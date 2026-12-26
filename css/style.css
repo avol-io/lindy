@@ -49,17 +49,21 @@ nav button[aria-current=page]{color:var(--main2);box-shadow:inset 0 3px var(--ma
 .s-completa .stato{background:var(--okbg);color:var(--ok)}
 .s-buco{border-color:#e0a100}.s-buco .stato{background:var(--warnbg);color:var(--warn)}
 .s-troppo{border-color:var(--bad)}.s-troppo .stato{background:var(--badbg);color:var(--bad)}
-.riga{scroll-margin:16px 0 calc(var(--nav) + var(--foglio) + var(--safe) + 14px);position:relative;height:58px;border-radius:10px;background:repeating-linear-gradient(90deg,#d9cbd5 0 1px,transparent 1px calc(100%/var(--n))) #f8f3f6}
-.riga.doppia{height:98px}
-.pezzo,.buco{position:absolute;top:0;height:58px;min-height:0;padding:4px 5px;border-radius:9px;overflow:hidden;line-height:1.05}
+.riga{scroll-margin:16px 0 calc(var(--nav) + var(--foglio) + var(--safe) + 14px);position:relative;height:66px;border-radius:10px;background:repeating-linear-gradient(90deg,#d9cbd5 0 1px,transparent 1px calc(100%/var(--n))) #f8f3f6}
+.riga.doppia{height:124px}
+.pezzo,.buco{position:absolute;top:0;height:66px;min-height:0;padding:4px 5px;border-radius:9px;overflow:hidden;line-height:1.05}
 .pezzo{background:var(--f);border:1px solid #fff;border-left:4px solid var(--b);text-align:left;display:flex;flex-direction:column;justify-content:space-between;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s}
 .pezzo b{font-size:12px;font-weight:650;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .pezzo small{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
-.pezzo.tB{border-top:3px double var(--b)}
+.pezzo.blocco{flex-direction:row;justify-content:flex-start;gap:5px;padding-top:3px}.pezzo.blocco>b{display:block;white-space:nowrap;text-overflow:ellipsis;color:#5d35b5}
+.dentro{position:absolute;inset:19px 1px 2px 0}
+.dentro>span{position:absolute;top:0;bottom:0;background:var(--f);border:1px solid #fff;border-left:3px solid var(--b);border-radius:6px;padding:2px 3px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;line-height:1.05}
+.dentro>span>span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.dentro i{font-style:normal;color:var(--soft);font-weight:700}
+.dentro .bad{color:var(--bad)}.dentro .bad i{color:var(--bad)}.dentro .unk{border-left-style:dotted}
 .pezzo.continua{border-radius:9px 0 0 9px;border-right:2px dashed var(--b)}.pezzo.segue{border-radius:0 9px 9px 0;border-left:2px dashed var(--b)}
-.doppia .pezzo{height:48px}.pezzo.sotto{top:50px}
-.doppia .buco{height:98px}
-.pezzo.bad small,.pezzo.bad b{color:var(--bad)}.pezzo.unk{border-left-style:dotted}
+.doppia .pezzo{height:61px}.pezzo.sotto{top:63px}
+.doppia .buco{height:124px}
+.pezzo.bad>small,.pezzo.bad>b{color:var(--bad)}.pezzo.unk{border-left-style:dotted}
 .pezzo.conf{background:repeating-linear-gradient(135deg,var(--badbg) 0 6px,var(--f) 6px 14px)}
 .pezzo.sel{z-index:2;box-shadow:0 0 0 3px var(--ink)}
 .buco{border:0;background:none;color:var(--soft);font-size:13px;font-weight:650;display:grid;place-items:center}
@@ -102,7 +106,9 @@ summary{font-weight:700;padding:12px 0;cursor:pointer}
 /* passi */
 main>.filtri{margin:10px 0}.gruppo{margin:18px 0}.gruppo h2{margin-bottom:10px}
 .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
-.card{text-align:left;display:grid;gap:3px;align-content:start;padding:12px 14px;border:0;border-left:6px solid var(--b);border-radius:14px;box-shadow:0 1px 2px #2a1b3d14,0 6px 18px #2a1b3d0d;font-weight:400;font-size:14px}.card b{font-size:17px}
+.card{display:grid;gap:8px;align-content:start;justify-items:start;padding:12px 14px;background:var(--card);border-left:6px solid var(--b);border-radius:14px;box-shadow:0 1px 2px #2a1b3d14,0 6px 18px #2a1b3d0d;font-weight:400;font-size:14px}.card b{font-size:17px}
+.apri{width:100%;padding:0;border:0;background:none;text-align:left;display:grid;gap:3px;font-weight:400}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
 .tag{justify-self:start;font-size:12px;font-weight:650;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:1px 8px}
 /* finestre */
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));padding:18px;max-height:92dvh;overflow:auto}

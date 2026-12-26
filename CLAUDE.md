@@ -9,7 +9,7 @@ Web app personale, usata soprattutto da smartphone, per comporre sequenze di Lin
 ## Comandi
 
     npm start     # http://localhost:5173 (porta autorizzata per l'accesso a Google)
-    npm test      # prove di model.js e timeline.js
+    npm test      # prove di model.js, timeline.js e util.js
 
 ## Vocabolario
 
@@ -64,4 +64,6 @@ Regole da rispettare:
 | 2026-12-26 | Recap | Sotto il trenino, richiudibile, con frasi, Chorus, sezioni, break, buchi e sovrapposizioni |
 | 2026-12-26 | Brano | Titolo, link e BPM per sequenza, con durata indicativa |
 | 2026-12-26 | Ripasso | Sola lettura, caratteri grandi, schermo acceso |
+| 2026-12-26 | Blocchi nel trenino | Dentro il blocco si vedono i suoi passi, con durata e colore della categoria |
+| 2026-12-26 | Video | Link YouTube facoltativo sul passo (`video`). Si apre nella scheda, sotto la spiegazione, e si carica solo al tocco |
 | 2026-12-26 | Offline | Prima la rete, poi la copia salvata |

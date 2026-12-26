@@ -58,6 +58,7 @@ const passo = o => ({
   da: START.includes(o.da) ? o.da : '',
   a: END.includes(o.a) ? o.a : '',
   desc: String(o.desc ?? ''),
+  ...(o.video && { video: String(o.video) }), // link YouTube, facoltativo
 });
 
 // Accetta solo un documento riconoscibile; lancia {code:'format'} se non lo è.
