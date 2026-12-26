@@ -247,6 +247,29 @@ export const it = {
     temaScuro: 'Scuro',
     novita: 'Novità e aggiornamenti',
   },
+  scambio: {
+    dati: 'I tuoi dati',
+    condividi: 'Condividi',
+    carica: 'Carica file',
+    aiuto:
+      'Condividi scarica un file con passi, blocchi e sequenze. Carica file ti mostra che cosa cambia prima di unirlo ai tuoi.',
+    errore: 'Questo file non è di Sequenze Lindy Hop o non è leggibile.',
+    titolo: 'Unisci un file',
+    riepilogo:
+      'Nuovi: {{nuovi}} · Diversi dai tuoi: {{diversi}} · Già uguali: {{uguali}}',
+    tuttoUguale: 'Hai già tutto quello che c’è in questo file.',
+    nuovi: 'Si aggiungono',
+    diversi: 'Sostituiscono i tuoi',
+    sovrascrivi: 'Sovrascrivi tutti',
+    serveA: 'serve a {{nome}}',
+    orDetto: 'da te si chiama {{nome}}',
+    unisci: 'Unisci ({{n}})',
+    annulla: 'Annulla',
+  },
+  avvio: {
+    errore: 'Non riesco a caricare l’app. Controlla la connessione.',
+    riprova: 'Riprova',
+  },
   novita: {
     titolo: 'Novità',
     versione: 'Versione {{versione}}',

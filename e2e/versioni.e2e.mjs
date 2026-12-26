@@ -87,6 +87,72 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       await expect(pezzi).toHaveCount(3);
     });
 
+    test('senza rete ci sono anche i passi di base, nelle due lingue', async ({
+      context,
+      sito,
+    }) => {
+      const p = await apri(context, `${sito.url}/${canale}/`);
+      await context.setOffline(true);
+      await p.goto(p.url().split('#')[0] + '#passi');
+      await p.reload();
+      await expect(p.getByText('Cambio Basic')).toBeVisible();
+      await bottone(p, 'Impostazioni').click();
+      await p.getByLabel('Lingua').selectOption('en');
+      await expect(p.getByText('Basic Change')).toBeVisible();
+      expect(p.errori).toEqual([]);
+    });
+
+    test('se la base non si carica si può riprovare', async ({
+      context,
+      sito,
+    }) => {
+      const p = await context.newPage();
+      await context.route(/base\/it\.json/, (r) => r.abort());
+      await p.goto(`${sito.url}/${canale}/`);
+      await expect(bottone(p, 'Riprova')).toBeVisible();
+      await context.unroute(/base\/it\.json/);
+      await bottone(p, 'Riprova').click();
+      await expect(p.locator('.treno')).toBeVisible();
+    });
+
+    test('Condividi, poi Carica file', async ({ context, sito }) => {
+      const p = await apri(context, `${sito.url}/${canale}/`);
+      const pezzi = p.locator('.pezzo:not(.segue)');
+      await expect(pezzi).toHaveCount(2);
+      await bottone(p, 'Impostazioni').click();
+      const [scaricato] = await Promise.all([
+        p.waitForEvent('download'),
+        bottone(p, 'Condividi').click(),
+      ]);
+      expect(scaricato.suggestedFilename()).toMatch(
+        /^Lindy (Hop|Beta) - \d{4}-\d\d-\d\d\.json$/,
+      );
+      const file = await scaricato.path();
+      const carica = async () => {
+        const [scelta] = await Promise.all([
+          p.waitForEvent('filechooser'),
+          bottone(p, 'Carica file').click(),
+        ]);
+        await scelta.setFiles(file);
+      };
+      await carica();
+      const d = p.getByRole('dialog', { name: 'Unisci un file' });
+      await expect(d.getByText('Hai già tutto')).toBeVisible();
+      await bottone(p, 'Annulla').click();
+
+      // Dopo una modifica il file riporta la sequenza di prima.
+      await p.locator('.chip').first().click();
+      await expect(pezzi).toHaveCount(3);
+      await bottone(p, 'Impostazioni').click();
+      await carica();
+      await expect(d.getByLabel('Sequenza di esempio')).toBeChecked();
+      await p.screenshot({ path: `e2e/.risultati/anteprima-${canale}.png` });
+      await bottone(p, 'Unisci (1)').click();
+      await expect(d).toHaveCount(0);
+      await expect(pezzi).toHaveCount(2);
+      expect(p.errori).toEqual([]);
+    });
+
     test('annuncia la versione nuova, poi banner, poi installa', async ({
       context,
       sito,

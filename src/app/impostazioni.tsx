@@ -6,11 +6,12 @@ import {
   type SceltaLingua,
   type SceltaTema,
 } from '../lib/preferenze';
+import { DatiSuFile } from '../features/scambio/dati-su-file';
 import { chiudi, vai } from './stato';
 import { TitoloFinestra } from './ui/finestra';
 import { Tasto } from './ui/tasto';
 
-/** Si applicano subito: non c'è nulla da confermare. */
+/** Le scelte si applicano subito: non c'è nulla da confermare. */
 export function Impostazioni() {
   const { t } = useTesti();
   const { lingua, tema } = usePreferenze();
@@ -44,6 +45,7 @@ export function Impostazioni() {
           <option value="scuro">{t('impostazioni.temaScuro')}</option>
         </select>
       </label>
+      <DatiSuFile />
       <Tasto
         onClick={() => {
           chiudi();

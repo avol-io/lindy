@@ -7,7 +7,7 @@ import {
   resolve,
   run,
   usedIn,
-  DEFAULT_PASSI,
+  baseIn,
   type Db,
   type Posizione,
 } from './model';
@@ -95,8 +95,8 @@ it('un blocco si controlla passo per passo', () => {
 it('unione: vince la modifica più recente e le eliminazioni restano', () => {
   const a = seed(),
     b = seed();
-  a.passi.push({ ...DEFAULT_PASSI[0], nome: 'vecchio', upd: 5 });
-  b.passi.push({ ...DEFAULT_PASSI[0], nome: 'nuovo', upd: 9 });
+  a.passi.push({ ...baseIn('it').passi[0], nome: 'vecchio', upd: 5 });
+  b.passi.push({ ...baseIn('it').passi[0], nome: 'nuovo', upd: 9 });
   b.blocchi = [];
   b.tomb.B2 = 7;
   a.categorie.push({ id: 'C1', nome: 'Charleston', upd: 3 });
@@ -117,7 +117,7 @@ it('unione: a parità di data il risultato non dipende dal lato', () => {
 it('un default modificato si ripristina su tutti i dispositivi', () => {
   const a = seed(),
     b = seed();
-  a.passi.push({ ...DEFAULT_PASSI[0], durata: 10, upd: 5 });
+  a.passi.push({ ...baseIn('it').passi[0], durata: 10, upd: 5 });
   b.tomb.P1 = 6;
   assert.equal(resolve(a).passi[0].durata, 10);
   const m = merge(a, b);
@@ -165,7 +165,7 @@ it('dove è usato un passo', () =>
 it('in inglese si traducono solo i default non modificati', () => {
   const d = seed('en');
   assert.equal(d.sequenze[0].nome, 'Example sequence');
-  d.passi.push({ ...DEFAULT_PASSI[1], nome: 'Il mio cambio', upd: 1 });
+  d.passi.push({ ...baseIn('it').passi[1], nome: 'Il mio cambio', upd: 1 });
   const { passi, categorie } = resolve(d, 'en');
   assert.deepEqual(
     passi.slice(1, 3).map((p) => p.nome),
@@ -173,4 +173,14 @@ it('in inglese si traducono solo i default non modificati', () => {
   );
   assert.equal(categorie[0].nome, 'Basic moves');
   assert.equal(passi[2].da, 'aperta');
+});
+it('la base è la stessa nelle due lingue, testi a parte', () => {
+  const senzaTesti = (l: 'it' | 'en') =>
+    JSON.parse(
+      JSON.stringify(baseIn(l), (k, x) =>
+        k === 'nome' || k === 'desc' ? undefined : x,
+      ),
+    );
+  assert.deepEqual(senzaTesti('en'), senzaTesti('it'));
+  assert.ok(baseIn('it').passi.length && baseIn('it').sequenze.length);
 });

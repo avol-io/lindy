@@ -1,5 +1,17 @@
 [
   {
+    "id": "carica-file",
+    "type": "new",
+    "it": "Da ⚙ Impostazioni › Carica file unisci un file ai tuoi dati. Prima vedi che cosa si aggiunge e che cosa si sostituisce, e scegli tu che cosa prendere.",
+    "en": "In ⚙ Settings › Load file you can merge a file with your data. You first see what is added and what is replaced, and you choose what to take."
+  },
+  {
+    "id": "condividi",
+    "type": "new",
+    "it": "Da ⚙ Impostazioni › Condividi scarichi un file con tutti i tuoi passi, blocchi e sequenze, da tenere o da passare a chi vuoi.",
+    "en": "In ⚙ Settings › Share you download a file with all your moves, blocks and sequences, to keep or to pass on."
+  },
+  {
     "id": "tema-scuro",
     "type": "new",
     "it": "Tema scuro. L'app segue le impostazioni del telefono, oppure lo scegli tu da ⚙ Impostazioni.",

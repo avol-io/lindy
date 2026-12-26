@@ -12,7 +12,7 @@ function modificata(d: HTMLElement): boolean {
   ].some((e) => {
     if (e instanceof HTMLSelectElement)
       return [...e.options].some((o) => o.selected !== o.defaultSelected);
-    if (e instanceof HTMLInputElement && e.type === 'radio')
+    if (e instanceof HTMLInputElement && /^(radio|checkbox)$/.test(e.type))
       return e.checked !== e.defaultChecked;
     return e.value.trim() !== e.defaultValue.trim();
   });

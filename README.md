@@ -23,6 +23,7 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 - A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
 - Da **⚙** scegli lingua (italiano o inglese) e tema (chiaro o scuro), e trovi le **Novità** e la versione in uso.
+- Da **⚙ › Condividi** scarichi un file con tutti i tuoi passi, blocchi e sequenze. Con **⚙ › Carica file** ne unisci uno: prima vedi che cosa si aggiunge e che cosa sostituisce i tuoi, e scegli elemento per elemento. Un file non elimina mai nulla.
 - Per installarla sul telefono apri il menu del browser e scegli "Aggiungi a schermata Home". Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 
 ## Collegare Google Drive
@@ -40,11 +41,20 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 
 - L'app crea nel tuo Drive il file `Lindy Hop - dati app.json`. La beta ne usa un altro, `Lindy Hop Beta - dati app.json`, che la prima volta parte da una copia del primo: ciò che fai in beta non arriva in produzione. Puoi spostarlo o rinominarlo; se lo elimini, l'app ne crea un altro dai dati del dispositivo.
 - Il permesso `drive.file` riguarda solo i file creati dall'app: il resto del Drive non è accessibile.
-- Il file contiene sequenze, blocchi, categorie, passi tuoi e passi di default modificati. Gli altri passi di default stanno nell'app.
+- Il file contiene sequenze, blocchi, categorie, passi tuoi e passi di default modificati. Gli altri passi di default stanno nell'app, in `public/base/`.
 - Una copia resta nel browser, così le modifiche non si perdono se Drive non risponde.
 - Se modifichi da due dispositivi, per ogni passo, blocco o sequenza vale la modifica più recente.
 - L'accesso a Google dura circa un'ora. Poi serve un clic su "Collega Google Drive"; intanto le modifiche restano sul dispositivo.
 - Chiunque apra il sito vede solo l'app vuota con i passi di esempio: i tuoi dati sono nel tuo Drive.
+
+## Cambiare la configurazione di base
+
+I passi, le categorie, i blocchi e la sequenza con cui parte l'app stanno in `public/base/it.json` e `public/base/en.json`, nello stesso formato del file su Drive e di quello di **Condividi**.
+
+- I due file hanno gli stessi elementi con gli stessi `id`; cambiano solo i testi. `npm test` lo controlla.
+- Le modifiche a passi e categorie arrivano a tutti, tranne dove l'utente ha già una sua versione. Blocchi e sequenze valgono solo per chi apre l'app la prima volta.
+- Un `id` già pubblicato non si cambia e non si toglie: le sequenze salvate lo usano.
+- `Condividi` esporta in una sola lingua: per usarlo come base serve anche la traduzione nell'altro file.
 
 ## Regole di collegamento
 

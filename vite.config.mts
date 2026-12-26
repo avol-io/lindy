@@ -157,7 +157,11 @@ export default defineConfig(({ command, mode, isPreview }) => {
         },
         workbox: {
           cacheId: `${canale.prefisso}app`,
-          globPatterns: ['**/*.{js,css,html,woff2}', `${canale.icone}*`],
+          globPatterns: [
+            '**/*.{js,css,html,woff2}',
+            'base/*.json',
+            `${canale.icone}*`,
+          ],
           navigateFallback: 'index.html',
           runtimeCaching: [
             {

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { GestioneCategorie } from '../features/passi/gestione-categorie';
 import { SchedaPasso } from '../features/passi/scheda-passo';
 import { Ripasso } from '../features/ripasso/ripasso';
+import { Anteprima } from '../features/scambio/anteprima';
 import { Dettagli } from '../features/sequenze/dettagli';
 import { NuovaSequenza } from '../features/sequenze/nuova-sequenza';
 import { Struttura } from '../features/sequenze/struttura';
@@ -23,6 +24,7 @@ export function Finestre() {
     passo: () => <SchedaPasso id={dlg.tipo === 'passo' ? dlg.id : null} />,
     categorie: () => <GestioneCategorie />,
     impostazioni: () => <Impostazioni />,
+    anteprima: () => dlg.tipo === 'anteprima' && <Anteprima file={dlg.file} />,
   };
   return (
     <Finestra

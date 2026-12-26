@@ -111,109 +111,35 @@ export const TIPI_PARTE: TipoParte[] = ['aaba', 'blues', 'frase'];
 export const isTipoParte = (t: unknown): t is TipoParte =>
   typeof t === 'string' && Object.hasOwn(PARTI, t);
 
-// ---------- Default: stanno nell'app, su Drive va solo la versione modificata ----------
-const p = (
-  id: string,
-  nome: string,
-  cat: string,
-  durata: number,
-  da: Partenza,
-  a: Arrivo,
-  desc: string,
-): Passo => ({ id, nome, cat, durata, da, a, desc, upd: 0 });
+// ---------- Configurazione di base ----------
+// Sta in public/base/, un file per lingua nello stesso formato di quello su
+// Drive. La carica lib/base.ts prima di tutto il resto.
+let base: Record<Lingua, Doc> | null = null;
 
-export const DEFAULT_PASSI: Passo[] = [
-  p(
-    'P1',
-    'Send Out',
-    'base',
-    8,
-    'chiusa',
-    'aperta',
-    'Crea distanza tra leader e follower. Spesso apre la sequenza.',
-  ),
-  p(
-    'P2',
-    'Cambio Basic',
-    'base',
-    6,
-    'aperta',
-    'aperta',
-    'Leader e follower si scambiano di posto.',
-  ),
-  p(
-    'P3',
-    'Cambio Cross Hand',
-    'base',
-    6,
-    'aperta',
-    'aperta',
-    'Cambio di posto con connessione delle mani incrociata.',
-  ),
-  p(
-    'P4',
-    'Pull In',
-    'base',
-    6,
-    'aperta',
-    'chiusa',
-    'Richiama il follower verso il leader e riduce la distanza.',
-  ),
-  p(
-    'P5',
-    'Rock Step',
-    'base',
-    2,
-    'ovunque',
-    'come partenza',
-    'Movimento ritmico: trasferimento del peso avanti e indietro.',
-  ),
-  p(
-    'P6',
-    'Break',
-    'break',
-    8,
-    'ovunque',
-    'come partenza',
-    'Pausa o accento, collegato alla musica.',
-  ),
-];
-export const DEFAULT_CATEGORIE: Categoria[] = [
-  { id: 'base', nome: 'Passi base', upd: 0 },
-  { id: 'break', nome: 'Break', upd: 0 },
-];
-// Traduzioni dei default. Valgono finché l'utente non li modifica.
-const INGLESE: Record<string, { nome: string; desc?: string }> = {
-  P1: {
-    nome: 'Send Out',
-    desc: 'Creates distance between leader and follower. Often opens the sequence.',
-  },
-  P2: {
-    nome: 'Basic Change',
-    desc: 'Leader and follower change places.',
-  },
-  P3: {
-    nome: 'Cross Hand Change',
-    desc: 'Change of places with a crossed hand connection.',
-  },
-  P4: {
-    nome: 'Pull In',
-    desc: 'Brings the follower back towards the leader and closes the distance.',
-  },
-  P5: {
-    nome: 'Rock Step',
-    desc: 'Rhythmic movement: the weight shifts back and forth.',
-  },
-  P6: { nome: 'Break', desc: 'A pause or an accent, tied to the music.' },
-  base: { nome: 'Basic moves' },
-  break: { nome: 'Break' },
-};
-const inLingua = <T extends Base>(l: T[], lingua: Lingua): T[] =>
-  lingua === 'it' ? l : l.map((x) => ({ ...x, ...INGLESE[x.id] }));
+const mai = <T extends Base>(l: T[]): T[] => l.map((x) => ({ ...x, upd: 0 }));
+/** `upd` 0: qualunque modifica dell'utente è più recente. */
+export function impostaBase(file: Record<Lingua, unknown>) {
+  const leggi = (x: unknown): Doc => {
+    const d = sanitize(x);
+    return {
+      v: 2,
+      passi: mai(d.passi),
+      blocchi: mai(d.blocchi),
+      categorie: mai(d.categorie),
+      sequenze: mai(d.sequenze),
+      tomb: {},
+    };
+  };
+  base = { it: leggi(file.it), en: leggi(file.en) };
+}
+export function baseIn(lingua: Lingua): Doc {
+  if (!base) throw new Error('Configurazione di base non caricata');
+  return base[lingua];
+}
 
 export const isDefault = (id: string | null) =>
-  DEFAULT_PASSI.some((x) => x.id === id) ||
-  DEFAULT_CATEGORIE.some((x) => x.id === id);
+  baseIn('it').passi.some((x) => x.id === id) ||
+  baseIn('it').categorie.some((x) => x.id === id);
 
 // Documento salvato + default = ciò che l'app mostra e controlla.
 const over = <T extends Base>(def: T[], list: T[]): T[] => [
@@ -222,8 +148,8 @@ const over = <T extends Base>(def: T[], list: T[]): T[] => [
 ];
 export const resolve = (doc: Doc, lingua: Lingua = 'it'): Db => ({
   ...doc,
-  passi: over(inLingua(DEFAULT_PASSI, lingua), doc.passi),
-  categorie: over(inLingua(DEFAULT_CATEGORIE, lingua), doc.categorie),
+  passi: over(baseIn(lingua).passi, doc.passi),
+  categorie: over(baseIn(lingua).categorie, doc.categorie),
   mancante: lingua === 'it' ? 'Passo mancante' : 'Missing move',
 });
 
@@ -240,30 +166,9 @@ export function newParte(tipo: TipoParte, id = newId('parte')): Parte {
   };
 }
 
-export function seed(lingua: Lingua = 'it'): Doc {
-  const [blocco, sequenza] =
-    lingua === 'it'
-      ? ['Blocco', 'Sequenza di esempio']
-      : ['Block', 'Example sequence'];
-  return sanitize(
-    {
-      v: 1,
-      passi: [],
-      tomb: {},
-      blocchi: [
-        {
-          id: 'B1',
-          nome: `${blocco} 1`,
-          items: ['P1', 'P2', 'P3', 'P4'],
-          upd: 0,
-        },
-        { id: 'B2', nome: `${blocco} 2`, items: ['P5', 'P6'], upd: 0 },
-      ],
-      sequenze: [{ id: 'S1', nome: sequenza, items: ['B1', 'B2'], upd: 0 }],
-    },
-    lingua,
-  );
-}
+/** Primo avvio: blocchi e sequenze di base diventano dell'utente. */
+export const seed = (lingua: Lingua = 'it'): Doc =>
+  structuredClone({ ...baseIn(lingua), passi: [], categorie: [] });
 
 // ---------- Lettura e migrazione ----------
 // Dati di provenienza ignota: ogni campo si controlla prima di usarlo.
@@ -279,7 +184,7 @@ const int = (x: unknown, min: number, max: number) => {
 };
 const arr = (x: unknown): Ignoto[] => (Array.isArray(x) ? x : []);
 const ok = (o: Ignoto) => o && o.id;
-const base = (o: Ignoto): Base => ({
+const comune = (o: Ignoto): Base => ({
   id: String(o.id),
   nome: String(o.nome ?? ''),
   upd: +o.upd || 0,
@@ -287,7 +192,7 @@ const base = (o: Ignoto): Base => ({
 const withDur = <T extends object>(o: T, dur: unknown): T & { dur?: number } =>
   int(dur, 1, 64) ? { ...o, dur: int(dur, 1, 64) } : o;
 const passo = (o: Ignoto): Passo => ({
-  ...base(o),
+  ...comune(o),
   cat: String(o.cat || 'base'),
   durata: int(o.durata, 1, 64) || '',
   da: START.includes(o.da) ? o.da : '',
@@ -296,27 +201,23 @@ const passo = (o: Ignoto): Passo => ({
   ...(o.video && { video: String(o.video) }), // link YouTube, facoltativo
 });
 
-/**
- * Accetta solo un documento riconoscibile; lancia ErroreFormato se non lo è.
- * `lingua` è solo per seed(): i dati veri migrano sempre allo stesso modo, così
- * due dispositivi in lingue diverse ottengono lo stesso risultato.
- */
-export function sanitize(doc: Ignoto, lingua: Lingua = 'it'): Doc {
-  if (doc?.v === 1) doc = migrate(doc, lingua);
+/** Accetta solo un documento riconoscibile; lancia ErroreFormato se non lo è. */
+export function sanitize(doc: Ignoto): Doc {
+  if (doc?.v === 1) doc = migrate(doc);
   if (!doc || doc.v !== 2 || !KINDS.every((k) => Array.isArray(doc[k])))
     throw new ErroreFormato('Documento non riconosciuto');
   return {
     v: 2,
     passi: doc.passi.filter(ok).map(passo),
     blocchi: doc.blocchi.filter(ok).map((o: Ignoto) => ({
-      ...base(o),
+      ...comune(o),
       items: arr(o.items)
         .filter((i) => i?.ref)
         .map((i) => withDur({ ref: String(i.ref) }, i.dur)),
     })),
-    categorie: doc.categorie.filter(ok).map(base),
+    categorie: doc.categorie.filter(ok).map(comune),
     sequenze: doc.sequenze.filter(ok).map((o: Ignoto) => ({
-      ...base(o),
+      ...comune(o),
       brano: {
         titolo: String(o.brano?.titolo ?? ''),
         link: String(o.brano?.link ?? ''),
@@ -364,15 +265,16 @@ export function sanitize(doc: Ignoto, lingua: Lingua = 'it'): Doc {
   };
 }
 
-// v1 → v2. Gli id derivano da quelli esistenti: due dispositivi ottengono lo stesso risultato.
-function migrate(doc: Ignoto, lingua: Lingua): Ignoto {
+// v1 → v2. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
+// due dispositivi, anche in lingue diverse, ottengono lo stesso risultato.
+function migrate(doc: Ignoto): Ignoto {
   if (!['passi', 'blocchi', 'sequenze'].every((k) => Array.isArray(doc[k])))
     throw new ErroreFormato('Documento v1 non riconosciuto');
   const passi = doc.passi
     .filter(ok)
     .filter((o: Ignoto) => +o.upd > 0 || !isDefault(o.id))
     .map((o: Ignoto) => {
-      const d = DEFAULT_PASSI.find((x) => x.id === o.id);
+      const d = baseIn('it').passi.find((x) => x.id === o.id);
       return {
         ...o,
         cat: d?.cat || 'base',
@@ -408,8 +310,7 @@ function migrate(doc: Ignoto, lingua: Lingua): Ignoto {
           ].items.push({ id: `${o.id}-i${n + 1}`, ref, t: T % 32 });
         T += durOf(db, { ref });
       });
-    const nome = lingua === 'it' ? 'Tema' : 'Theme';
-    return { ...o, sezioni: [{ id: `${o.id}-s1`, nome, parti }] };
+    return { ...o, sezioni: [{ id: `${o.id}-s1`, nome: 'Tema', parti }] };
   });
   return { v: 2, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
 }
@@ -425,7 +326,7 @@ const canon = (v: unknown): unknown =>
             .map(([k, x]) => [k, canon(x)]),
         )
       : v;
-const text = (o: unknown) => JSON.stringify(canon(o));
+export const text = (o: unknown) => JSON.stringify(canon(o));
 const newer = (x: Base, y: Base) =>
   x.upd > y.upd || (x.upd === y.upd && text(x) > text(y));
 
@@ -462,6 +363,13 @@ const byId = (d: Ignoto) => ({
 });
 /** `b` può essere anche un documento letto da Drive e non ancora controllato. */
 export const same = (a: Doc, b: unknown) => text(byId(a)) === text(byId(b));
+
+/** Data per una modifica: sempre più recente di ciò che sostituisce, anche se l'orologio di un dispositivo è indietro. */
+export function dataDopo(doc: Doc, kind: Tipo, id: string, adesso: number) {
+  const lista: Base[] = doc[kind];
+  const upd = lista.find((x) => x.id === id)?.upd || 0;
+  return Math.max(adesso, upd + 1, (doc.tomb[id] || 0) + 1);
+}
 
 // ---------- Regole ----------
 export const frasiDi = (seq: Treno): Frase[] =>

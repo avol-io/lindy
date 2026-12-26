@@ -247,6 +247,29 @@ export const en: Dizionario = {
     temaScuro: 'Dark',
     novita: "What's new and updates",
   },
+  scambio: {
+    dati: 'Your data',
+    condividi: 'Share',
+    carica: 'Load file',
+    aiuto:
+      'Share downloads a file with your moves, blocks and sequences. Load file shows you what changes before merging it with yours.',
+    errore: 'This file is not from Lindy Hop Sequences or cannot be read.',
+    titolo: 'Merge a file',
+    riepilogo:
+      'New: {{nuovi}} · Different from yours: {{diversi}} · Already the same: {{uguali}}',
+    tuttoUguale: 'You already have everything in this file.',
+    nuovi: 'To add',
+    diversi: 'Replace yours',
+    sovrascrivi: 'Overwrite all',
+    serveA: 'needed by {{nome}}',
+    orDetto: 'yours is called {{nome}}',
+    unisci: 'Merge ({{n}})',
+    annulla: 'Cancel',
+  },
+  avvio: {
+    errore: 'The app could not load. Check your connection.',
+    riprova: 'Try again',
+  },
   novita: {
     titolo: "What's new",
     versione: 'Version {{versione}}',

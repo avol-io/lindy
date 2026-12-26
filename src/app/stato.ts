@@ -12,6 +12,7 @@ import {
   writeRemote,
 } from '../lib/drive/google';
 import {
+  dataDopo,
   merge,
   newId,
   newParte,
@@ -35,6 +36,7 @@ import {
 } from '../lib/model';
 import { segnala } from '../lib/non-salvato';
 import '../lib/preferenze';
+import { applica, type Voce } from '../lib/scambio';
 import * as T from '../lib/timeline';
 
 export const VISTE = ['sequenze', 'blocchi', 'passi', 'novita'] as const;
@@ -58,7 +60,8 @@ export interface Ui {
 export type Finestra =
   | { tipo: 'nuova' | 'struttura' | 'ripasso' | 'categorie' | 'impostazioni' }
   | { tipo: 'dettagli'; seleziona?: boolean }
-  | { tipo: 'passo'; id: string | null };
+  | { tipo: 'passo'; id: string | null }
+  | { tipo: 'anteprima'; file: Doc };
 
 interface Stato {
   D: Doc;
@@ -248,13 +251,7 @@ function changed() {
   clearTimeout(timer);
   timer = setTimeout(() => void sync(), 1200);
 }
-// Sempre più recente di ciò che sostituisce, anche se l'orologio di un dispositivo è indietro.
-function ora(kind: Tipo, id: string) {
-  const { D } = get();
-  const lista: { id: string; upd: number }[] = D[kind];
-  const upd = lista.find((x) => x.id === id)?.upd || 0;
-  return Math.max(Date.now(), upd + 1, (D.tomb[id] || 0) + 1);
-}
+const ora = (kind: Tipo, id: string) => dataDopo(get().D, kind, id, Date.now());
 function salva<K extends Tipo>(kind: K, o: Omit<Elementi[K], 'upd'>) {
   const { D } = get();
   const n = { ...o, upd: ora(kind, o.id) } as Elementi[K];
@@ -525,6 +522,24 @@ export const categorie = {
 export function usoDi(id: string): string {
   const nomi = usedIn(db(), id);
   return nomi.length ? i18n.t('passi.usatoIn', { nomi: nomi.join(', ') }) : '';
+}
+
+// ---------- File caricato ----------
+export function unisciFile(voci: Voce[]) {
+  const { D, undo } = get();
+  // "Annulla ultima modifica" riporta le sequenze e i blocchi sostituiti.
+  const prima = voci.flatMap(({ kind, id }) =>
+    kind === 'sequenze' || kind === 'blocchi'
+      ? (D[kind] as (Sequenza | Blocco)[]).filter((x) => x.id === id)
+      : [],
+  );
+  set({
+    D: applica(D, voci, Date.now()),
+    undo: [...undo, ...prima.map((x) => ({ id: x.id, prima: x }))].slice(-50),
+  });
+  nulla();
+  changed();
+  chiudi();
 }
 
 // ---------- Google Drive ----------

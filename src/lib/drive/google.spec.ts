@@ -1,5 +1,5 @@
 import type { Doc } from '../model';
-import { seed } from '../model';
+import { baseIn, seed } from '../model';
 
 // Un Drive finto: file per id, con l'app a cui appartengono.
 interface File {
@@ -48,6 +48,11 @@ async function app(canale: 'production' | 'beta') {
     `${prefisso}token`,
     JSON.stringify({ value: 'x', exp: Date.now() + 1e6 }),
   );
+  // Moduli nuovi: la base va messa di nuovo, prima dello store.
+  (await import('../model')).impostaBase({
+    it: baseIn('it'),
+    en: baseIn('en'),
+  });
   return import('../../app/stato');
 }
 const con = (nome: string): Doc => {

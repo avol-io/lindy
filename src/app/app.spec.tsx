@@ -187,3 +187,58 @@ it('cambia lingua: interfaccia e default, non i dati', async () => {
     screen.getByRole('option', { name: 'Sequenza di esempio' }),
   ).toBeInTheDocument();
 });
+
+describe('Carica file', () => {
+  const carica = async (testo: string) => {
+    render(<App />);
+    await premi('Impostazioni');
+    await userEvent.upload(
+      document.querySelector<HTMLInputElement>('input[type=file]')!,
+      new File([testo], 'dati.json', { type: 'application/json' }),
+    );
+  };
+  const file = () => {
+    const f = structuredClone(useApp.getState().D);
+    const p = { cat: 'base', durata: 8, da: '', a: '', desc: '', upd: 1 };
+    f.passi.push(
+      { ...p, id: 'P20', nome: 'Swing Out' } as (typeof f.passi)[0],
+      { ...p, id: 'P21', nome: 'Tuck Turn' } as (typeof f.passi)[0],
+    );
+    f.sequenze[0].nome = 'Dal file';
+    return JSON.stringify(f);
+  };
+
+  it('mostra che cosa cambia e unisce solo ciò che è scelto', async () => {
+    await carica(file());
+    await screen.findByRole('dialog', { name: 'Unisci un file' });
+    expect(useNonSalvato.getState().motivi).toEqual(['caricamento']);
+    expect(
+      screen.getByText('Nuovi: 2 · Diversi dai tuoi: 1 · Già uguali: 2'),
+    ).toBeVisible();
+    await userEvent.click(screen.getByLabelText('Tuck Turn'));
+    await premi('Unisci (2)');
+    const { D } = useApp.getState();
+    expect(D.passi.map((p) => p.nome)).toEqual(['Swing Out']);
+    expect(D.sequenze[0].nome).toBe('Dal file');
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+    // La sequenza sostituita si recupera.
+    await premi('Annulla ultima modifica');
+    expect(useApp.getState().D.sequenze[0].nome).toBe('Sequenza di esempio');
+  });
+
+  it('si può non sovrascrivere, o annullare tutto', async () => {
+    const prima = useApp.getState().D;
+    await carica(file());
+    await userEvent.click(await screen.findByLabelText('Sovrascrivi tutti'));
+    expect(screen.getByRole('button', { name: 'Unisci (2)' })).toBeEnabled();
+    await premi('Annulla');
+    expect(useApp.getState().D).toBe(prima);
+  });
+
+  it('rifiuta un file che non è dell’app', async () => {
+    const prima = useApp.getState().D;
+    await carica('{"ciao":1}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Questo file');
+    expect(useApp.getState().D).toBe(prima);
+  });
+});

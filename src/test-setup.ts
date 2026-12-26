@@ -1,5 +1,12 @@
 import '@testing-library/jest-dom/vitest';
+import { readFileSync } from 'node:fs';
 import { cleanup } from '@testing-library/react';
+import { impostaBase } from './lib/model';
+
+// La vera configurazione di base, che nell'app arriva da lib/base.ts.
+const file = (lingua: string) =>
+  JSON.parse(readFileSync(`public/base/${lingua}.json`, 'utf8'));
+impostaBase({ it: file('it'), en: file('en') });
 
 // jsdom non ha matchMedia.
 window.matchMedia ??= (query: string) =>
@@ -17,7 +24,17 @@ HTMLDialogElement.prototype.showModal ??= function () {
 HTMLDialogElement.prototype.close ??= function () {
   if (!this.open) return;
   this.removeAttribute('open');
-  this.dispatchEvent(new Event('close'));
+  // Come nei browser, l'evento arriva dopo.
+  queueMicrotask(() => this.dispatchEvent(new Event('close')));
+};
+// jsdom non ha Blob.text().
+Blob.prototype.text ??= function () {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result));
+    r.onerror = () => no(r.error);
+    r.readAsText(this);
+  });
 };
 Element.prototype.scrollIntoView ??= () => undefined;
 window.scrollTo = () => undefined;

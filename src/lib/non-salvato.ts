@@ -10,6 +10,7 @@ export type Motivo =
   | 'modulo' // campi modificati in una finestra
   | 'trascinamento'
   | 'memoria' // modifiche né sul dispositivo né su Drive
+  | 'caricamento' // anteprima di un file, ancora da unire
   | 'ripasso'; // niente da perdere, ma non si interrompe chi balla
 
 export const useNonSalvato = create<{ motivi: readonly Motivo[] }>()(() => ({
