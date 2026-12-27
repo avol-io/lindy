@@ -6,6 +6,8 @@ const SOGLIA = 6;
 export interface Destinazione {
   fid: string;
   t: number;
+  /** Davanti a questo elemento, se a `t` ce n'è più di uno. */
+  prima?: string;
   el: HTMLElement;
   lato: 'dentro' | 'prima' | 'dopo';
 }
@@ -37,7 +39,7 @@ interface Gesto {
 // Elemento sotto il dito; tra una riga e l'altra vale la riga più vicina.
 function vicino(x: number, y: number): HTMLElement | null {
   const el = document.elementFromPoint(x, y) as HTMLElement | null;
-  if (!el || el.closest('.pezzo,.buco,.foglio,nav')) return el;
+  if (!el || el.closest('.pezzo,.segnaposto,.buco,.foglio,nav')) return el;
   let riga: Element | null = null;
   let min = 60;
   for (const r of document.querySelectorAll('.riga')) {
@@ -113,7 +115,7 @@ export function trascinabile(root: HTMLElement, o: Opzioni): () => void {
     g.fant.style.cssText = `width:${r.width}px;height:${r.height}px`;
     document.body.append(g.fant);
     root
-      .querySelectorAll<HTMLElement>('.pezzo')
+      .querySelectorAll<HTMLElement>('.pezzo,.segnaposto')
       .forEach((e) => e.dataset.id === g.id && e.classList.add('preso'));
     navigator.vibrate?.(15);
     muovi(g);
@@ -124,7 +126,9 @@ export function trascinabile(root: HTMLElement, o: Opzioni): () => void {
     'pointerdown',
     (e) => {
       ignora = false;
-      const el = (e.target as Element).closest<HTMLElement>('.pezzo');
+      const el = (e.target as Element).closest<HTMLElement>(
+        '.pezzo,.segnaposto',
+      );
       if (g || !el || e.button) return;
       const nuovo: Gesto = {
         el,
@@ -198,7 +202,8 @@ export function trascinabile(root: HTMLElement, o: Opzioni): () => void {
   root.addEventListener(
     'contextmenu',
     (e) => {
-      if ((e.target as Element).closest('.pezzo')) e.preventDefault();
+      if ((e.target as Element).closest('.pezzo,.segnaposto'))
+        e.preventDefault();
     },
     { signal },
   );

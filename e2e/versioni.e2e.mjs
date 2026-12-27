@@ -82,7 +82,7 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       // Anche le modifiche restano.
       const pezzi = p.locator('.pezzo:not(.segue)');
       await expect(pezzi).toHaveCount(2);
-      await p.locator('.chip').first().click();
+      await p.locator('.chip:not(.tN)').first().click();
       await p.reload();
       await expect(pezzi).toHaveCount(3);
     });
@@ -141,7 +141,7 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       await bottone(p, 'Annulla').click();
 
       // Dopo una modifica il file riporta la sequenza di prima.
-      await p.locator('.chip').first().click();
+      await p.locator('.chip:not(.tN)').first().click();
       await expect(pezzi).toHaveCount(3);
       await bottone(p, 'Impostazioni').click();
       await carica();

@@ -2,12 +2,14 @@
 import { Fragment, useEffect } from 'react';
 import { chiudi, type Contesto } from '../../app/stato';
 import { TitoloFinestra } from '../../app/ui/finestra';
+import { Segno } from '../../app/ui/segno';
 import { useTesti } from '../../i18n';
 import { nomeFrase, tempi } from '../../i18n/testi';
-import type { Sequenza } from '../../lib/model';
+import { conPosizione, type Sequenza } from '../../lib/model';
 import { segnala } from '../../lib/non-salvato';
 import type { Disposizione, Vagone } from '../../lib/timeline';
 import { minuti } from '../../lib/util';
+import { segnoDi } from '../sequenze/vagone';
 
 function useSchermoAcceso() {
   useEffect(() => {
@@ -39,12 +41,22 @@ function Righe({ f, L }: { f: Vagone; L: Disposizione }) {
   const passi = L.items
     .filter((i) => i.fr === f)
     .map((i) => {
-      const righe = i.segs.map((s, k) => (
-        <li key={k} className={s.s.cat === 'break' ? 'brk' : undefined}>
-          <b>{s.s.nome}</b>
-          <span>{s.dur}</span>
-        </li>
-      ));
+      const righe = i.segs.map((s, k) =>
+        !s.dur ? (
+          <li key={k} className="r-nota">
+            <Segno n={segnoDi(conPosizione(s.s))} />
+            <div>
+              {s.s.nome}
+              {s.s.desc && <small>{s.s.desc}</small>}
+            </div>
+          </li>
+        ) : (
+          <li key={k} className={s.s.cat === 'break' ? 'brk' : undefined}>
+            <b>{s.s.nome}</b>
+            <span>{s.dur}</span>
+          </li>
+        ),
+      );
       return {
         t: i.t,
         riga: i.isBlock ? (

@@ -1,5 +1,5 @@
 // Piccole funzioni condivise dalle viste.
-import type { Db } from './model';
+import { NOTA, type Db } from './model';
 
 /** Unisce i nomi di classe, saltando quelli vuoti. */
 export const cx = (...c: (string | false | null | undefined)[]) =>
@@ -45,6 +45,7 @@ export function youtube(link: string): { id: string; inizio: number } | null {
 // Colore: blocchi e categorie di default fissi, le altre a rotazione.
 export function tinta(db: Db, id: string) {
   if (id === 'blocchi') return 'tB';
+  if (id === NOTA) return 'tN';
   const i = db.categorie.findIndex((c) => c.id === id);
   return i < 0 ? 'tX' : i < 2 ? 't' + i : 't' + (2 + ((i - 2) % 4));
 }

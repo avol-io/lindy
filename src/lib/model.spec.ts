@@ -8,9 +8,12 @@ import {
   run,
   usedIn,
   baseIn,
+  durOf,
+  NOTA,
   type Db,
   type Posizione,
 } from './model';
+import { esporta } from './scambio';
 
 const chain = (db: Db, refs: string[]) => {
   let pos: Posizione = 'libera';
@@ -203,4 +206,62 @@ it('la base è la stessa nelle due lingue, testi a parte', () => {
     );
   assert.deepEqual(senzaTesti('en'), senzaTesti('it'));
   assert.ok(baseIn('it').passi.length && baseIn('it').sequenze.length);
+});
+
+const conSegnaposto = () => {
+  const d = seed();
+  const p = { upd: 1, cat: 'base', durata: 0, desc: '' } as const;
+  d.passi.push(
+    { ...p, id: 'MC', nome: 'Chiusi', da: 'ovunque', a: 'chiusa' },
+    { ...p, id: 'MA', nome: 'Aperti?', da: 'aperta', a: '' },
+    { ...p, id: 'MN', nome: 'Respira', da: '', a: '' },
+  );
+  return d;
+};
+it('da v3 a v4: stesso contenuto', () =>
+  assert.deepEqual(sanitize({ ...structuredClone(seed()), v: 3 }), seed()));
+it('durata 0 e durata vuota restano diverse', () => {
+  const d = conSegnaposto();
+  d.passi.push({ ...d.passi[2], id: 'V', durata: '' });
+  const letto = sanitize(JSON.parse(JSON.stringify(d)));
+  assert.deepEqual(letto, d);
+  const db = resolve(letto);
+  assert.equal(durOf(db, { ref: 'MN', dur: 5 }), 0);
+  assert.equal(durOf(db, { ref: 'V' }), 8);
+  assert.equal(run(db, { ref: 'MN' }, 'aperta').stima, false);
+  assert.equal(run(db, { ref: 'V' }, 'aperta').stima, true);
+});
+it('la nota resta nel blocco e non diventa un passo', () => {
+  const d = conSegnaposto();
+  d.blocchi.push({
+    id: 'BN',
+    nome: 'BN',
+    items: [
+      { ref: 'P1' },
+      { ref: 'MN', nota: 'qui' },
+      { ref: NOTA, nota: 'x' },
+    ],
+    upd: 1,
+  });
+  assert.deepEqual(sanitize(JSON.parse(JSON.stringify(d))), d);
+  assert.ok(same(merge(d, seed()), merge(seed(), d)));
+  assert.deepEqual(sanitize(esporta(d, 'it')).blocchi, d.blocchi);
+  const db = resolve(d);
+  assert.ok(!db.passi.some((p) => p.id === NOTA));
+  assert.equal(durOf(db, { ref: 'BN' }), 8);
+  assert.deepEqual(
+    run(db, { ref: 'BN' }, 'chiusa').segs.map((s) => s.s.nome),
+    ['Send Out', 'qui', 'x'],
+  );
+});
+it('un segnaposto cambia posizione solo se lo dice, senza "da precisare"', () => {
+  const db = resolve(conSegnaposto());
+  // P1 va da chiusa ad aperta
+  assert.deepEqual(chain(db, ['P1', 'MC', 'P1']), ['ok', 'ok', 'ok']);
+  assert.deepEqual(chain(db, ['P1', 'MN', 'P1']), ['ok', 'ok', 'bad']);
+  assert.deepEqual(chain(db, ['MC', 'P2']), ['ok', 'bad']);
+  assert.deepEqual(chain(db, [NOTA, 'P2']), ['ok', 'ok']);
+  // Con la sola partenza è un controllo.
+  assert.deepEqual(chain(db, ['P1', 'MA', 'P2']), ['ok', 'ok', 'ok']);
+  assert.deepEqual(chain(db, ['MC', 'MA']), ['ok', 'bad']);
 });

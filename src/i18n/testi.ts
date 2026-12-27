@@ -1,6 +1,9 @@
 // Frasi composte che servono in più punti.
 import {
   PARTI,
+  arrivoDi,
+  conPosizione,
+  partenzaDi,
   type Avviso,
   type Db,
   type Parte,
@@ -48,8 +51,16 @@ export const posizione = (t: T, p: Passo['da'] | Passo['a']) =>
   t(
     `posizioni.${p === 'come partenza' ? 'comePartenza' : p === '' ? 'ignota' : p}`,
   );
-export const rigaPasso = (t: T, s: Passo) =>
-  `${posizione(t, s.da)} → ${posizione(t, s.a)}, ${s.durata ? tempi(t, s.durata) : t('passi.durataIgnota')}`;
+export function rigaPasso(t: T, s: Passo): string {
+  if (s.durata === 0 && !conPosizione(s)) return t('segnaposto.solo');
+  const durata =
+    s.durata === ''
+      ? t('passi.durataIgnota')
+      : s.durata
+        ? tempi(t, s.durata)
+        : t('segnaposto.breve');
+  return `${posizione(t, partenzaDi(s))} → ${posizione(t, arrivoDi(s))}, ${durata}`;
+}
 
 /** Il nome scelto, o la posizione nel Chorus. */
 export const nomeFrase = (t: T, f: Vagone) =>

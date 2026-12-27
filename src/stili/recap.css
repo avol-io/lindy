@@ -83,6 +83,11 @@
   .c-brk {
     stroke: var(--curva-break);
   }
+  .segnalinea {
+    fill: none;
+    stroke: var(--nota);
+    stroke-width: 4;
+  }
   .ignota {
     stroke-dasharray: 1 9;
   }

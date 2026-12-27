@@ -31,6 +31,13 @@ const SEGNI = {
       <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
     </>
   ),
+  foglietto: <path d="M5 4h14v10l-5 6H5zM19 14h-5v6M9 9h6" />,
+  posizione: (
+    <>
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="1.5" fill="currentColor" />
+    </>
+  ),
   attenzione: (
     <>
       <path d="M12 3.500L2.5 20.500h19z" />

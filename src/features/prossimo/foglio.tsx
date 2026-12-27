@@ -1,6 +1,7 @@
 // Foglio fisso in basso: che cosa mettere nel punto scelto.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
+  apri,
   cambiaUi,
   struttura,
   trenino,
@@ -13,6 +14,7 @@ import { useTesti, type T } from '../../i18n';
 import { avviso, catNome } from '../../i18n/testi';
 import { TIPI_PARTE } from '../../lib/model';
 import {
+  puntoFinale,
   suggerimenti,
   type Punto,
   type Suggerimento,
@@ -44,7 +46,9 @@ function Chip({ x, c }: { x: Suggerimento; c: Contesto }) {
         {!c.blocco && x.tipo === 'chiude' && <Segno n="completa" />}
         {x.dur}
         {x.stima && '?'} ·{' '}
-        {c.blocco ? t('prossimo.totale', { n: c.L.fine + x.dur }) : esito(t, x)}
+        {c.blocco && x.dur
+          ? t('prossimo.totale', { n: c.L.fine + x.dur })
+          : esito(t, x)}
       </span>
       {x.st !== 'ok' && (
         <em>
@@ -52,6 +56,19 @@ function Chip({ x, c }: { x: Suggerimento; c: Contesto }) {
           {avviso(t, x.why)}
         </em>
       )}
+    </Tasto>
+  );
+}
+
+/** Una nota scritta sul posto. */
+function TastoNota() {
+  const { t } = useTesti();
+  return (
+    <Tasto className="chip tN" onClick={() => apri({ tipo: 'nota', id: null })}>
+      <b>
+        <Segno n="piu" />
+        {t('segnaposto.aggiungi')}
+      </b>
     </Tasto>
   );
 }
@@ -94,6 +111,7 @@ function Suggeriti({ g, c }: { g: Suggerimenti; c: Contesto }) {
         </div>
       )}
       <div className="chips" ref={chips}>
+        <TastoNota />
         {si.map((x) => (
           <Chip key={x.id} x={x} c={c} />
         ))}
@@ -175,6 +193,7 @@ export function Foglio({ c }: { c: Contesto }) {
     );
     corpo = <Suggeriti g={g} c={c} />;
   } else {
+    const finale = puntoFinale(c.L);
     testa = (
       <>
         <b>{t('prossimo.tuttoPieno')}</b>{' '}
@@ -193,6 +212,12 @@ export function Foglio({ c }: { c: Contesto }) {
             {t(`parti.${x}`)}
           </Tasto>
         ))}
+        {/* Non occupano spazio: entrano in fondo anche se è pieno. */}
+        {finale && <TastoNota />}
+        {finale &&
+          suggerimenti(c.db, c.seq, finale, c.L)
+            .lista.filter((x) => !x.dur)
+            .map((x) => <Chip key={x.id} x={x} c={c} />)}
       </div>
     );
   }

@@ -1,14 +1,16 @@
 // Pannello del blocchetto toccato.
-import { trenino, type Contesto } from '../../app/stato';
+import { apri, trenino, type Contesto } from '../../app/stato';
 import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { avviso } from '../../i18n/testi';
+import { conPosizione, NOTA } from '../../lib/model';
 import type { Blocchetto } from '../../lib/timeline';
 
 export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
   const { t } = useTesti();
   const { L, blocco } = c;
+  const solo = it.zero && !it.isBlock ? it.segs[0].s : null;
   const primo = L.items[0] === it;
   const ultimo = L.items.at(-1) === it;
   const inFondo = blocco
@@ -31,6 +33,14 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
         <p className={`avviso ${it.st}`}>
           {t(it.st === 'bad' ? 'avvisi.nonSiCollega' : 'avvisi.daVerificare')}
           {avviso(t, it.why)}
+        </p>
+      )}
+      {solo?.desc && <p className="soft">{solo.desc}</p>}
+      {solo && conPosizione(solo) && (
+        <p className="soft">
+          {t('segnaposto.daQui', {
+            pos: t(`posizioni.in.${it.to === 'chiusa' ? 'chiusa' : 'aperta'}`),
+          })}
         </p>
       )}
       {it.isBlock && (
@@ -59,7 +69,17 @@ export function Scelto({ it, c }: { it: Blocchetto; c: Contesto }) {
         >
           <Segno n="avanti" />
         </Tasto>
-        {it.isBlock ? (
+        {solo && (
+          <Tasto onClick={() => apri({ tipo: 'nota', id: it.id })}>
+            {t('segnaposto.modifica')}
+          </Tasto>
+        )}
+        {solo && it.nota && it.ref !== NOTA && (
+          <Tasto onClick={() => trenino.nota(it.id, '')}>
+            {t('segnaposto.originale')}
+          </Tasto>
+        )}
+        {solo ? null : it.isBlock ? (
           <Tasto onClick={() => trenino.separa(it.id)}>
             {t('prossimo.separa')}
           </Tasto>

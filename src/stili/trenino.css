@@ -269,6 +269,65 @@
     z-index: 2;
     box-shadow: 0 0 0 3px var(--ink);
   }
+  /* segnaposto: etichetta sopra la riga, linea che la attraversa */
+  .etichette {
+    position: relative;
+    height: calc(var(--livelli) * 36px);
+    margin-bottom: -2px;
+  }
+  .segnaposto {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(var(--l) * 36px);
+    height: 34px;
+    margin-left: -2px;
+    min-height: 0;
+    padding: 2px 8px;
+    display: flex;
+    align-items: center;
+    background: var(--f);
+    color: var(--ink);
+    border: 0;
+    border-left: 4px solid var(--b);
+    border-radius: 0 9px 9px 0;
+    font-size: 13px;
+    font-weight: 650;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    scroll-margin: 16px 0 calc(var(--nav) + var(--foglio) + var(--safe) + 90px);
+  }
+  .segnaposto > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .segnaposto .segno {
+    flex: none;
+  }
+  .segnaposto.bad {
+    color: var(--bad);
+  }
+  .segnaposto.unk {
+    border-left-style: dotted;
+  }
+  .segnaposto.sel {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  .segnale {
+    position: absolute;
+    z-index: 2;
+    top: calc(-6px - var(--l) * 36px);
+    bottom: 0;
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 0 0 9px 9px;
+    background: var(--b);
+    pointer-events: none;
+  }
+  .segnale.sel {
+    background: var(--ink);
+  }
   .buco {
     border: 0;
     background: none;

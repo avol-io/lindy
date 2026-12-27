@@ -22,6 +22,7 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 - I chip di **Prossimo** aggiungono in fondo. Tocca un buco per riempirlo, o un passo per inserire prima o dopo.
 - Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
 - A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.
+- Un passo con durata 0 è un **segnaposto**: fa da promemoria o cambia la posizione. **+ Nota**, in Prossimo, scrive un appunto che resta solo in quella sequenza o in quel blocco.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
 - Da **⚙** scegli lingua (italiano o inglese) e tema (chiaro o scuro), e trovi le **Novità** e la versione in uso.
 - Da **⚙ › Condividi** scarichi un file con tutti i tuoi passi, blocchi e sequenze. Con **⚙ › Carica file** ne unisci uno: prima vedi che cosa si aggiunge e che cosa sostituisce i tuoi, e scegli elemento per elemento. Un file non elimina mai nulla.

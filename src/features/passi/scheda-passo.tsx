@@ -55,7 +55,7 @@ export function SchedaPasso({ id }: { id: string | null }) {
       id: id || newId('passi'),
       nome: v.nome,
       cat,
-      durata: Number(v.durata) || '',
+      durata: v.durata === '' ? '' : Number(v.durata),
       da: v.da as Partenza,
       a: v.a as Arrivo,
       desc: v.desc,
@@ -101,11 +101,12 @@ export function SchedaPasso({ id }: { id: string | null }) {
           val={s.durata}
           type="number"
           inputMode="numeric"
-          min={1}
+          min={0}
           max={64}
           placeholder={t('posizioni.ignota')}
         />
       </div>
+      <p className="soft">{t('passo.aiutoDurata')}</p>
       <label id="catNew" hidden={cat !== '+'}>
         {t('passo.nomeCategoria')}
         <input ref={nuovaCat} name="catNome" maxLength={40} />

@@ -48,6 +48,7 @@ export function App() {
     if (!mostra) return;
     const punto =
       document.querySelector('.pezzo.sel') ??
+      document.querySelector('.segnaposto.sel') ??
       document.querySelector('.cursore');
     punto?.closest('.riga')?.scrollIntoView({ block: 'nearest' });
   }, [mostra]);

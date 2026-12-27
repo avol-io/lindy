@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { GuidaInstallazione } from '../features/installazione/guida';
 import { GestioneCategorie } from '../features/passi/gestione-categorie';
 import { SchedaPasso } from '../features/passi/scheda-passo';
+import { Nota } from '../features/prossimo/nota';
 import { Ripasso } from '../features/ripasso/ripasso';
 import { Anteprima } from '../features/scambio/anteprima';
 import { Dettagli } from '../features/sequenze/dettagli';
@@ -24,6 +25,7 @@ export function Finestre() {
     struttura: () => c && <Struttura o={c.o as Sequenza} />,
     nome: () =>
       c && dlg.tipo === 'nome' && <Nome c={c} cosa={dlg.cosa} id={dlg.id} />,
+    nota: () => c && dlg.tipo === 'nota' && <Nota c={c} id={dlg.id} />,
     ripasso: () => c && <Ripasso c={c} />,
     passo: () => <SchedaPasso id={dlg.tipo === 'passo' ? dlg.id : null} />,
     categorie: () => <GestioneCategorie />,

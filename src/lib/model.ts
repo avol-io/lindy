@@ -17,6 +17,7 @@ interface Base {
 }
 export interface Passo extends Base {
   cat: string;
+  /** Vuota: da precisare. 0: segnaposto, non occupa tempi. */
   durata: number | '';
   da: Partenza;
   a: Arrivo;
@@ -26,6 +27,8 @@ export interface Passo extends Base {
 export interface Voce {
   ref: string;
   dur?: number;
+  /** Testo di un segnaposto valido solo qui, al posto del nome del passo. */
+  nota?: string;
 }
 export interface Blocco extends Base {
   items: Voce[];
@@ -67,7 +70,7 @@ export interface Sequenza extends Base, Treno {
 }
 /** Il documento salvato: solo ciò che è dell'utente. */
 export interface Doc {
-  v: 3;
+  v: 4;
   passi: Passo[];
   blocchi: Blocco[];
   categorie: Categoria[];
@@ -101,6 +104,8 @@ export type Stato = 'ok' | 'unk' | 'bad';
 export const KINDS: Tipo[] = ['passi', 'blocchi', 'categorie', 'sequenze'];
 const START = ['aperta', 'chiusa', 'ovunque'];
 const END = ['aperta', 'chiusa', 'come partenza'];
+/** `ref` e `cat` di una nota scritta sul posto: non è tra i passi. */
+export const NOTA = 'nota';
 export const PROVVISORIA = 8; // tempi occupati da un passo senza durata
 
 // Tipi di parte musicale: lettera di ogni frase e tempi per frase.
@@ -124,7 +129,7 @@ export function impostaBase(file: Record<Lingua, unknown>) {
   const leggi = (x: unknown): Doc => {
     const d = sanitize(x);
     return {
-      v: 3,
+      v: 4,
       passi: mai(d.passi),
       blocchi: mai(d.blocchi),
       categorie: mai(d.categorie),
@@ -191,12 +196,17 @@ const comune = (o: Ignoto): Base => ({
   nome: String(o.nome ?? ''),
   upd: +o.upd || 0,
 });
-const withDur = <T extends object>(o: T, dur: unknown): T & { dur?: number } =>
-  int(dur, 1, 64) ? { ...o, dur: int(dur, 1, 64) } : o;
+const testo = (x: unknown) => String(x ?? '').trim();
+/** `dur` e `nota` si salvano solo se ci sono. */
+const voce = (i: Ignoto): Voce => ({
+  ref: String(i.ref),
+  ...(int(i.dur, 1, 64) && { dur: int(i.dur, 1, 64) }),
+  ...(testo(i.nota) && { nota: testo(i.nota) }),
+});
 const passo = (o: Ignoto): Passo => ({
   ...comune(o),
   cat: String(o.cat || 'base'),
-  durata: int(o.durata, 1, 64) || '',
+  durata: o.durata === 0 ? 0 : int(o.durata, 1, 64) || '',
   da: START.includes(o.da) ? o.da : '',
   a: END.includes(o.a) ? o.a : '',
   desc: String(o.desc ?? ''),
@@ -205,7 +215,7 @@ const passo = (o: Ignoto): Passo => ({
 
 /** Si salva solo se c'è, così due copie uguali restano uguali. */
 const nomeFrase = (x: unknown): { nome?: string } => {
-  const nome = String(x ?? '').trim();
+  const nome = testo(x);
   return nome ? { nome } : {};
 };
 
@@ -213,20 +223,21 @@ const nomeFrase = (x: unknown): { nome?: string } => {
 export function sanitize(doc: Ignoto): Doc {
   if (doc?.v === 1) doc = migrate(doc);
   // Da v2 a v3 le frasi possono avere un nome e un Chorus può essere incompleto.
+  // Da v3 a v4 un passo può durare 0 tempi. In entrambi i casi non c'è nulla da cambiare.
   if (
     !doc ||
-    ![2, 3].includes(doc.v) ||
+    ![2, 3, 4].includes(doc.v) ||
     !KINDS.every((k) => Array.isArray(doc[k]))
   )
     throw new ErroreFormato('Documento non riconosciuto');
   return {
-    v: 3,
+    v: 4,
     passi: doc.passi.filter(ok).map(passo),
     blocchi: doc.blocchi.filter(ok).map((o: Ignoto) => ({
       ...comune(o),
       items: arr(o.items)
         .filter((i) => i?.ref)
-        .map((i) => withDur({ ref: String(i.ref) }, i.dur)),
+        .map(voce),
     })),
     categorie: doc.categorie.filter(ok).map(comune),
     sequenze: doc.sequenze.filter(ok).map((o: Ignoto) => ({
@@ -251,16 +262,11 @@ export function sanitize(doc: Ignoto): Doc {
                   ...nomeFrase(f.nome),
                   items: arr(f.items)
                     .filter((i) => ok(i) && i.ref)
-                    .map((i) =>
-                      withDur(
-                        {
-                          id: String(i.id),
-                          ref: String(i.ref),
-                          t: Math.max(0, Math.round(+i.t) || 0),
-                        },
-                        i.dur,
-                      ),
-                    ),
+                    .map((i) => ({
+                      id: String(i.id),
+                      t: Math.max(0, Math.round(+i.t) || 0),
+                      ...voce(i),
+                    })),
                 }));
               return {
                 id: String(x.id),
@@ -268,7 +274,7 @@ export function sanitize(doc: Ignoto): Doc {
                 // Dalla v3 un Chorus può avere meno frasi, se l'utente ne ha
                 // eliminata una. Prima erano sempre tutte: si completano.
                 frasi:
-                  doc.v === 3 && frasi.length
+                  doc.v >= 3 && frasi.length
                     ? frasi
                     : [
                         ...frasi,
@@ -286,7 +292,7 @@ export function sanitize(doc: Ignoto): Doc {
   };
 }
 
-// v1 → v3. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
+// v1 → v4. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
 // due dispositivi, anche in lingue diverse, ottengono lo stesso risultato.
 function migrate(doc: Ignoto): Ignoto {
   if (!['passi', 'blocchi', 'sequenze'].every((k) => Array.isArray(doc[k])))
@@ -309,7 +315,7 @@ function migrate(doc: Ignoto): Ignoto {
     items: arr(o.items).map((ref) => ({ ref })),
   }));
   const db = resolve({
-    v: 3,
+    v: 4,
     passi: passi.map(passo),
     blocchi,
     categorie: [],
@@ -333,7 +339,7 @@ function migrate(doc: Ignoto): Ignoto {
       });
     return { ...o, sezioni: [{ id: `${o.id}-s1`, nome: 'Tema', parti }] };
   });
-  return { v: 3, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
+  return { v: 4, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
 }
 
 // ---------- Unione ----------
@@ -365,7 +371,7 @@ export function merge(a: Doc, b: Doc): Doc {
     return [...m.values()].filter((o) => !(tomb[o.id] >= o.upd));
   };
   return {
-    v: 3,
+    v: 4,
     tomb,
     passi: unisci(a.passi, b.passi),
     blocchi: unisci(a.blocchi, b.blocchi),
@@ -403,13 +409,40 @@ export const usedIn = (db: Doc, id: string): string[] =>
     ),
   ].map((x) => x.nome);
 
+/** Il passo di una voce, con il testo valido solo lì. Non per i blocchi. */
+export function passoDi(db: Doc, item: Voce): Passo | undefined {
+  if (item.ref === NOTA)
+    return {
+      id: NOTA,
+      nome: item.nota ?? '',
+      upd: 0,
+      cat: NOTA,
+      durata: 0,
+      da: '',
+      a: '',
+      desc: '',
+    };
+  const s = db.passi.find((x) => x.id === item.ref);
+  return s?.durata === 0 && item.nota ? { ...s, nome: item.nota } : s;
+}
+/** In un segnaposto ciò che non è precisato non cambia nulla. */
+export const partenzaDi = (s: Pick<Passo, 'durata' | 'da'>): Partenza =>
+  s.da || (s.durata === 0 ? 'ovunque' : '');
+export const arrivoDi = (s: Pick<Passo, 'durata' | 'a'>): Arrivo =>
+  s.a || (s.durata === 0 ? 'come partenza' : '');
+/** Un segnaposto che riguarda la posizione. Gli altri sono solo note. */
+export const conPosizione = ({ da, a }: Pick<Passo, 'da' | 'a'>) =>
+  [da, a].some((x) => x === 'aperta' || x === 'chiusa');
+
 // Durata di un elemento {ref, dur?}: passo o blocco.
 export function durOf(db: Doc, item: Voce): number {
+  const s = passoDi(db, item);
+  if (s?.durata === 0) return 0;
   if (item.dur) return item.dur;
   const b = db.blocchi.find((x) => x.id === item.ref);
   if (b?.items.length)
     return b.items.reduce((n, i) => n + durOf({ ...db, blocchi: [] }, i), 0);
-  return db.passi.find((x) => x.id === item.ref)?.durata || PROVVISORIA;
+  return s?.durata || PROVVISORIA;
 }
 
 /** Un passo dentro il percorso: da dove parte, dove arriva, se si collega. */
@@ -420,7 +453,7 @@ export interface Segmento {
   to: Posizione;
   dur: number;
   stima: boolean;
-  s: Pick<Passo, 'nome' | 'cat'>;
+  s: Pick<Passo, 'nome' | 'cat' | 'desc' | 'da' | 'a'>;
 }
 export interface Percorso {
   st: Stato;
@@ -434,7 +467,7 @@ export interface Percorso {
 
 // Controlla un passo partendo da `pos`.
 function runStep(db: Db, item: Voce, pos: Posizione): Segmento {
-  const s = db.passi.find((x) => x.id === item.ref);
+  const s = passoDi(db, item);
   const dur = durOf({ ...db, blocchi: [] }, item);
   if (!s)
     return {
@@ -444,32 +477,34 @@ function runStep(db: Db, item: Voce, pos: Posizione): Segmento {
       to: null,
       dur,
       stima: !item.dur,
-      s: { nome: db.mancante, cat: '' },
+      s: { nome: db.mancante, cat: '', desc: '', da: '', a: '' },
     };
+  const da = partenzaDi(s);
+  const a = arrivoDi(s);
   let st: Stato = 'ok';
   let why: Avviso | null = null;
   let from = pos;
-  if (!s.da) {
+  if (!da) {
     st = 'unk';
     why = { k: 'partenzaIgnota', nome: s.nome };
     if (pos === 'libera') from = null;
-  } else if (s.da !== 'ovunque') {
-    from = s.da;
+  } else if (da !== 'ovunque') {
+    from = da;
     if (pos === null) {
       st = 'unk';
       why = { k: 'arrivoIgnoto' };
-    } else if (pos !== 'libera' && pos !== s.da) {
+    } else if (pos !== 'libera' && pos !== da) {
       st = 'bad';
-      why = { k: 'posizione', nome: s.nome, pos, da: s.da };
+      why = { k: 'posizione', nome: s.nome, pos, da };
     }
   }
   return {
     st,
     why,
     from,
-    to: s.a === 'come partenza' ? from : s.a || null,
+    to: a === 'come partenza' ? from : a || null,
     dur,
-    stima: !item.dur && !s.durata,
+    stima: !item.dur && s.durata === '',
     s,
   };
 }

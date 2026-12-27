@@ -6,7 +6,7 @@ import { segnala, useNonSalvato } from '../lib/non-salvato';
 import { useInstallazione } from '../lib/pwa/installazione';
 import * as update from '../lib/pwa/update';
 import { App } from './app';
-import { ripartiDaCapo, useApp } from './stato';
+import { elementi, passi, ripartiDaCapo, trenino, useApp, vai } from './stato';
 
 vi.mock('../lib/build-info', async (originale) => ({
   ...(await originale<typeof import('../lib/build-info')>()),
@@ -174,7 +174,7 @@ describe('modifiche non salvate', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('pieno');
     });
-    await userEvent.click(document.querySelector('.chip')!);
+    await userEvent.click(document.querySelector('.chip:not(.tN)')!);
     expect(useNonSalvato.getState().motivi).toEqual(['memoria']);
     await premi('Installa ora');
     expect(applica).not.toHaveBeenCalled();
@@ -347,6 +347,121 @@ describe('frasi e sezioni nella sequenza', () => {
     expect(frasi()).toHaveLength(n + 1);
     await premi('Frase sciolta');
     expect(ripeti()).toBeDisabled();
+  });
+});
+
+describe('segnaposto', () => {
+  const pezzi = () =>
+    useApp
+      .getState()
+      .D.sequenze.map((s) =>
+        s.sezioni.flatMap((x) =>
+          x.parti.flatMap((p) => p.frasi.flatMap((f) => f.items)),
+        ),
+      );
+  const scrivi = async (testo: string) => {
+    const campo = screen.getByLabelText('Testo');
+    await userEvent.clear(campo);
+    await userEvent.type(campo, testo);
+    await premi('Salva');
+  };
+  const crea = async (nome: string, a?: string) => {
+    act(() => vai('passi'));
+    await premi('Nuovo');
+    await userEvent.type(screen.getByLabelText('Nome'), nome);
+    await userEvent.type(screen.getByLabelText('Durata in tempi'), '0');
+    if (a) {
+      await userEvent.selectOptions(
+        screen.getByLabelText('Parte da'),
+        'Ovunque',
+      );
+      await userEvent.selectOptions(screen.getByLabelText('Arriva a'), a);
+    }
+    await premi('Salva passo');
+  };
+
+  it('un passo con durata 0 cambia posizione e si inserisce come gli altri', async () => {
+    render(<App />);
+    await crea('Ora chiusi', 'Chiusa');
+    expect(useApp.getState().D.passi).toMatchObject([
+      { nome: 'Ora chiusi', durata: 0, cat: 'base', a: 'chiusa' },
+    ]);
+    expect(screen.getByText('Ovunque → Chiusa, segnaposto')).toBeVisible();
+    await crea('Respira');
+    expect(
+      screen.getByText('Segnaposto, la posizione non cambia'),
+    ).toBeVisible();
+    expect(screen.queryByText(/^Da completare/)).not.toBeInTheDocument();
+    act(() => vai('sequenze'));
+    await userEvent.click(screen.getByRole('button', { name: /^Ora chiusi/ }));
+    await premi('Segnaposto: Ora chiusi');
+    expect(screen.getByText('Da qui siete in posizione chiusa.')).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: 'Durata solo qui' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('una nota resta nella sequenza, non tra i passi; Annulla e Ripeti', async () => {
+    render(<App />);
+    await premi('Nota');
+    await scrivi('Guarda qui');
+    const nota = () =>
+      screen.queryByRole('button', { name: 'Nota: Guarda qui' });
+    expect(nota()).toBeVisible();
+    expect(useApp.getState().D.passi).toEqual([]);
+    await premi('Annulla ultima modifica');
+    expect(nota()).not.toBeInTheDocument();
+    await premi('Ripeti modifica annullata');
+    expect(nota()).toBeVisible();
+    act(() => vai('passi'));
+    expect(screen.queryByText('Guarda qui')).not.toBeInTheDocument();
+  });
+
+  it('il testo di un segnaposto cambia ovunque dai Passi, solo lì dalla sequenza', async () => {
+    render(<App />);
+    await crea('Respira');
+    act(() => vai('sequenze'));
+    await userEvent.click(screen.getByRole('button', { name: /^Respira/ }));
+    act(() => elementi.duplica());
+    await premi('Segnaposto: Respira');
+    await premi('Modifica');
+    await scrivi('Respira forte');
+    const [passo] = useApp.getState().D.passi;
+    expect(passo.nome).toBe('Respira');
+    expect(pezzi().map((l) => l.find((i) => i.ref === passo.id)?.nota)).toEqual(
+      [undefined, 'Respira forte'],
+    );
+    act(() => passi.salva({ ...passo, nome: 'Rilassa' }));
+    expect(
+      screen.getByRole('button', { name: 'Segnaposto: Respira forte' }),
+    ).toBeVisible();
+    await premi('Torna al testo originale');
+    expect(
+      screen.getByRole('button', { name: 'Segnaposto: Rilassa' }),
+    ).toBeVisible();
+  });
+
+  it('nota in un blocco, e con la sequenza piena', async () => {
+    render(<App />);
+    act(() => vai('blocchi'));
+    await premi('Nota');
+    await scrivi('Nel blocco');
+    expect(useApp.getState().D.blocchi[0].items.at(-1)).toEqual({
+      ref: 'nota',
+      nota: 'Nel blocco',
+    });
+    act(() => {
+      vai('sequenze');
+      elementi.creaSequenza('Piena', 'frase');
+      trenino.aggiungi('P1');
+      const s = useApp.getState().D.sequenze.at(-1)!;
+      trenino.durata(s.sezioni[0].parti[0].frasi[0].items[0].id, 32);
+    });
+    expect(screen.getByText('Tutto pieno')).toBeVisible();
+    await premi('Nota');
+    await scrivi('Inchino');
+    expect(screen.getByRole('button', { name: 'Nota: Inchino' })).toBeVisible();
+    expect(screen.getByText('completa')).toBeVisible();
   });
 });
 

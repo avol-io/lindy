@@ -27,6 +27,8 @@
   --qui: #ffe9e2;
   --lascia: #ffd9cd;
   --fuoco: #3b62d1;
+  --nota: #c79200;
+  --testo-nota: #6b4700;
   --curva: #1b8a99;
   --curva-break: #d6336c;
   --fondo-break: #ffdde8;
@@ -69,6 +71,10 @@
   --f: #eadfff;
   --b: #7a4fd6;
 }
+.tN {
+  --f: #fff0c2;
+  --b: #c79200;
+}
 .tX {
   --f: #eee;
   --b: #777;
@@ -98,6 +104,8 @@
   --qui: #57291f;
   --lascia: #74331f;
   --fuoco: #8fabff;
+  --nota: #ffcf5c;
+  --testo-nota: #ffdf94;
   --curva: #4fbccb;
   --curva-break: #f06a99;
   --fondo-break: #5a2440;
@@ -135,6 +143,10 @@
   .tB {
     --f: #41306b;
     --b: #a98af0;
+  }
+  .tN {
+    --f: #4d3a10;
+    --b: #ffcf5c;
   }
   .tX {
     --f: #3a3a3a;

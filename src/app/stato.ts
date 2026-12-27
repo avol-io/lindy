@@ -14,10 +14,12 @@ import {
 } from '../lib/drive/google';
 import {
   dataDopo,
+  durOf,
   frasiDi,
   merge,
   newId,
   newParte,
+  NOTA,
   resolve,
   same,
   sanitize,
@@ -64,6 +66,8 @@ export type Finestra =
   | { tipo: 'impostazioni' | 'installa' }
   | { tipo: 'dettagli'; seleziona?: boolean }
   | { tipo: 'nome'; cosa: 'frase' | 'sezione'; id: string }
+  /** Senza `id` è una nota nuova. */
+  | { tipo: 'nota'; id: string | null }
   | { tipo: 'passo'; id: string | null }
   | { tipo: 'anteprima'; file: Doc };
 
@@ -115,7 +119,7 @@ function readLocal(): Pick<Stato, 'D' | 'pending'> {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (s) {
       copiaV1(s.doc, 'dispositivo');
-      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v !== 3 };
+      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v !== 4 };
     }
   } catch {
     /* illeggibile: si riparte dall'esempio */
@@ -340,7 +344,7 @@ function change(f: (seq: Treno, db: Db) => void) {
     return salva('sequenze', seq);
   }
   f(c.seq, c.db);
-  const r = T.daSequenza(c.seq);
+  const r = T.daSequenza(c.db, c.seq);
   const { sel } = get().ui;
   const i = sel ? r.ids.indexOf(sel) : -1;
   cambiaUi({ sel: i < 0 ? null : `n${i}`, punto: null });
@@ -384,13 +388,18 @@ export const trenino = {
     nulla();
     mostraPunto();
   },
-  aggiungi(ref: string) {
+  /** `nota` è il testo di una nota scritta sul posto. */
+  aggiungi(ref: string, nota?: string) {
     const c = contestoAttuale();
-    if (!c?.dove) return;
-    const { dove, blocco, sel } = c;
+    if (!c) return;
+    const { blocco, sel } = c;
+    // Un segnaposto entra anche quando è tutto pieno.
+    const dove =
+      c.dove ?? (durOf(c.db, { ref, nota }) ? null : T.puntoFinale(c.L));
+    if (!dove) return;
     const preciso = sel || get().ui.punto;
     change((s, db) => {
-      const id = T.inserisci(db, s, dove, ref);
+      const id = T.inserisci(db, s, dove, ref, nota);
       nulla();
       if (!preciso) return;
       if (blocco) return cambiaUi({ sel: id });
@@ -401,6 +410,16 @@ export const trenino = {
       if (p && fr?.buchi.some((x) => x.t === p.t)) cambiaUi({ punto: p });
     });
     mostraPunto();
+  },
+  /** Una nota nel punto scelto: resta in questa sequenza o in questo blocco. */
+  nuovaNota(testo: string) {
+    chiudi();
+    trenino.aggiungi(NOTA, testo);
+  },
+  /** Cambia il testo solo qui; vuoto torna al nome del passo. */
+  nota(id: string, testo: string) {
+    change((s, db) => T.cambiaNota(db, s, id, testo));
+    chiudi();
   },
   sposta(id: string, dir: 1 | -1) {
     change((s, db) => T.sposta(db, s, id, dir));

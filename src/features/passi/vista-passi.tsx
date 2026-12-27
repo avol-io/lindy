@@ -4,7 +4,13 @@ import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { catNome, rigaPasso } from '../../i18n/testi';
-import { isDefault, type Db, type Passo } from '../../lib/model';
+import {
+  arrivoDi,
+  isDefault,
+  partenzaDi,
+  type Db,
+  type Passo,
+} from '../../lib/model';
 import { tinta, youtube } from '../../lib/util';
 
 function Scheda({ s, db }: { s: Passo; db: Db }) {
@@ -14,9 +20,9 @@ function Scheda({ s, db }: { s: Passo; db: Db }) {
   );
   const aperto = useApp((x) => x.ui.video === s.id);
   const manca = [
-    !s.durata && t('passi.durata'),
-    !s.da && t('passi.partenza'),
-    !s.a && t('passi.arrivo'),
+    s.durata === '' && t('passi.durata'),
+    !partenzaDi(s) && t('passi.partenza'),
+    !arrivoDi(s) && t('passi.arrivo'),
   ].filter(Boolean);
   const v = youtube(s.video || '');
   return (

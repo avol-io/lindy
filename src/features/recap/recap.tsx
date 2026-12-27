@@ -101,6 +101,17 @@ function Percorso({ L }: { L: Disposizione }) {
           const m = (a + b) / 2;
           const ya = y(s.from);
           const yb = y(s.to);
+          if (!s.dur)
+            return (
+              <g key={n}>
+                <path className="segnalinea" d={`M${a} 64V148`}>
+                  <title>{s.s.nome}</title>
+                </path>
+                {ya !== yb && (
+                  <path className="curva" d={`M${a} ${ya}V${yb}`} />
+                )}
+              </g>
+            );
           const isBreak = s.s.cat === 'break';
           const max = Math.max(2, Math.floor((s.dur * PX) / 6.2));
           return (

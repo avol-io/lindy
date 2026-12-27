@@ -283,7 +283,7 @@ it('sequenza piena: nessun punto in fondo', () => {
 it('un blocco si modifica come un trenino e torna blocco', () => {
   const s = T.comeSequenza(db, db.blocchi[0]);
   T.sposta(db, s, 'n0', 1);
-  assert.deepEqual(T.daSequenza(s), {
+  assert.deepEqual(T.daSequenza(db, s), {
     items: [{ ref: 'P2' }, { ref: 'P1' }, { ref: 'P3' }, { ref: 'P4' }],
     ids: ['n1', 'n0', 'n2', 'n3'],
   });

@@ -114,6 +114,17 @@
   .r-frase .brk b {
     color: var(--testo-break);
   }
+  .r-frase li.r-nota {
+    justify-content: flex-start;
+    color: var(--testo-nota);
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+  .r-nota small {
+    display: block;
+    font-size: 16px;
+    color: var(--soft);
+  }
   .r-frase .libero {
     color: var(--soft);
     font-size: 19px;

@@ -18,8 +18,9 @@ const COPPIE = [
   ['link', 'qui'],
   ['testo-break', 'bg'],
   ['viola', 'bg'],
+  ['testo-nota', 'bg'],
 ];
-const TINTE = ['t0', 't1', 't2', 't3', 't4', 't5', 'tB', 'tX'];
+const TINTE = ['t0', 't1', 't2', 't3', 't4', 't5', 'tB', 'tN', 'tX'];
 
 const colore = (blocco: string, nome: string) => {
   const c = new RegExp(`--${nome}:\\s*(#\\w+)`).exec(blocco)?.[1];
