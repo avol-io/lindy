@@ -288,3 +288,47 @@ it('un blocco si modifica come un trenino e torna blocco', () => {
     ids: ['n1', 'n0', 'n2', 'n3'],
   });
 });
+
+describe('spostare una frase', () => {
+  const due = () => {
+    const s = seq('aaba', [['P1', 0]], [['P2', 24]]);
+    const blues = newParte('blues', 'b');
+    s.sezioni.push({ id: 's2', nome: 'Assolo', parti: [blues] });
+    frasiDi(s)[0].nome = 'Entrata';
+    return s;
+  };
+  const ids = (s: Treno) => frasiDi(s).map((f) => f.id);
+
+  it('scambia passi e nome, la lettera resta al suo posto', () => {
+    const s = due();
+    assert.ok(T.spostaFrase(s, 'c-f1', 1));
+    assert.deepEqual(see(s).slice(0, 2), [[['P2', 24]], [['P1', 0]]]);
+    const { frasi } = T.layout(db, s);
+    assert.deepEqual(
+      frasi.slice(0, 3).map((f) => [f.sigla, f.nome]),
+      [
+        ['A', ''],
+        ['A', 'Entrata'],
+        ['B', ''],
+      ],
+    );
+  });
+  it('passa a un’altra sezione, anche più corta, e torna identica', () => {
+    const s = due();
+    const prima = structuredClone(s);
+    for (let i = 0; i < 3; i++) T.spostaFrase(s, 'c-f2', 1);
+    assert.equal(s.sezioni[1].parti[0].frasi[0].id, 'c-f2');
+    const f = T.layout(db, s).frasi[4];
+    assert.equal(f.len, 16);
+    assert.ok(f.oltre > 0);
+    for (let i = 0; i < 3; i++) T.spostaFrase(s, 'c-f2', -1);
+    assert.deepEqual(s, prima);
+  });
+  it('agli estremi non succede nulla', () => {
+    const s = due();
+    const prima = ids(s);
+    assert.ok(!T.spostaFrase(s, 'c-f1', -1));
+    assert.ok(!T.spostaFrase(s, 'b-f3', 1));
+    assert.deepEqual(ids(s), prima);
+  });
+});

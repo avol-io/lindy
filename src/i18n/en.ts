@@ -63,7 +63,7 @@ export const en: Dizionario = {
     maiSincronizzato: 'Not synced on this device yet.',
     daSalvare: 'Changes to save…',
     salvato: 'Saved to Google Drive',
-    accedi: 'Sign in to Google to update your data',
+    accedi: 'Sign-in expired: it renews at your next tap',
     soloQui: 'Data only on this device',
     errori: {
       popup_failed_to_open: 'The browser blocked the Google window.',
@@ -90,12 +90,15 @@ export const en: Dizionario = {
     ripasso: 'Review',
     apriBrano: 'Open the song',
     durata: 'about {{min}} min',
-    nessunaSezione: 'No sections. Add one from Structure.',
-    sezioneVuota: 'Empty section. Add a Chorus from Structure.',
+    nessunaSezione: 'No sections. Add one below.',
+    sezioneVuota: 'Empty section. Add a Chorus or a phrase.',
     chorus: 'Chorus {{n}}',
     frase: 'Phrase',
     fraseN: 'Phrase {{n}}',
     compatta: 'Close gaps',
+    fraseSu: 'Move {{nome}} up',
+    fraseGiu: 'Move {{nome}} down',
+    aggiungi: 'Add at the end',
   },
   frase: {
     completa: 'complete',
@@ -171,6 +174,11 @@ export const en: Dizionario = {
     sezione: 'Section',
     nuovaSezione: 'New section',
     fatto: 'Done',
+  },
+  nome: {
+    frase: 'Phrase name',
+    sezione: 'Section name',
+    rinomina: 'Rename {{nome}}',
   },
   blocchi: {
     uno: 'Block',

@@ -43,6 +43,13 @@ export const posizione = (t: T, p: Passo['da'] | Passo['a']) =>
 export const rigaPasso = (t: T, s: Passo) =>
   `${posizione(t, s.da)} → ${posizione(t, s.a)}, ${s.durata ? tempi(t, s.durata) : t('passi.durataIgnota')}`;
 
+/** Il nome scelto, o la posizione nel Chorus. */
+export const nomeFrase = (t: T, f: Vagone) =>
+  f.nome ||
+  (f.parte.tipo === 'frase'
+    ? t('sequenze.frase')
+    : t('sequenze.fraseN', { n: f.fi + 1 }));
+
 export function statoFrase(t: T, f: Vagone): string {
   const testo = {
     completa: () => t('frase.completa'),

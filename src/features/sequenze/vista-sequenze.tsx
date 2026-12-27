@@ -8,6 +8,7 @@ import type { Sequenza } from '../../lib/model';
 import { minuti } from '../../lib/util';
 import { Foglio } from '../prossimo/foglio';
 import { Recap } from '../recap/recap';
+import { Aggiungi } from './aggiungi';
 import { Scegli } from './scegli';
 import { Treno } from './treno';
 
@@ -66,6 +67,7 @@ export function VistaSequenze({ o, c }: { o: Sequenza; c: Contesto }) {
       <div className="treno">
         <Treno seq={o} c={c} />
       </div>
+      <Aggiungi />
       <Recap L={L} />
       <Foglio c={c} />
     </>

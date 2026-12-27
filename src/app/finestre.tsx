@@ -4,6 +4,7 @@ import { SchedaPasso } from '../features/passi/scheda-passo';
 import { Ripasso } from '../features/ripasso/ripasso';
 import { Anteprima } from '../features/scambio/anteprima';
 import { Dettagli } from '../features/sequenze/dettagli';
+import { Nome } from '../features/sequenze/nome';
 import { NuovaSequenza } from '../features/sequenze/nuova-sequenza';
 import { Struttura } from '../features/sequenze/struttura';
 import type { Sequenza } from '../lib/model';
@@ -20,6 +21,8 @@ export function Finestre() {
     nuova: () => <NuovaSequenza />,
     dettagli: () => c && <Dettagli c={c} />,
     struttura: () => c && <Struttura o={c.o as Sequenza} />,
+    nome: () =>
+      c && dlg.tipo === 'nome' && <Nome c={c} cosa={dlg.cosa} id={dlg.id} />,
     ripasso: () => c && <Ripasso c={c} />,
     passo: () => <SchedaPasso id={dlg.tipo === 'passo' ? dlg.id : null} />,
     categorie: () => <GestioneCategorie />,
@@ -30,7 +33,11 @@ export function Finestre() {
     <Finestra
       key={dlg.tipo}
       tipo={dlg.tipo}
-      seleziona={dlg.tipo === 'dettagli' && dlg.seleziona ? 'nome' : undefined}
+      seleziona={
+        (dlg.tipo === 'dettagli' && dlg.seleziona) || dlg.tipo === 'nome'
+          ? 'nome'
+          : undefined
+      }
       onChiudi={chiudi}
     >
       {contenuto[dlg.tipo]()}

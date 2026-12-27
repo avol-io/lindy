@@ -30,6 +30,8 @@ export interface Buco {
 export type StatoFrase = 'troppo' | 'completa' | 'vuota' | 'buco' | 'aperta';
 export interface Vagone {
   id: string;
+  /** Vuoto se l'utente non l'ha scelto. */
+  nome: string;
   i: number;
   sez: Sezione;
   si: number;
@@ -81,6 +83,7 @@ export function layout(db: Db, seq: Treno): Disposizione {
         const len = parte.len || tipo!.len;
         const fr: Vagone = {
           id: f.id,
+          nome: f.nome ?? '',
           i: frasi.length,
           sez,
           si,
@@ -327,6 +330,24 @@ export function sposta(db: Db, seq: Treno, id: string, dir: 1 | -1): boolean {
     metti(db, seq, { fid: f.id, t: ta }, v);
     metti(db, seq, { fid: altra.id, t: tb }, it);
   }
+  return true;
+}
+
+/**
+ * Scambia la frase con quella vicina, anche di un altro Chorus o di un'altra
+ * sezione. Si muovono passi e nome; lettera e lunghezza restano del posto. I
+ * tempi non si toccano: tornando indietro tutto è come prima.
+ */
+export function spostaFrase(seq: Treno, fid: string, dir: 1 | -1): boolean {
+  const posti = seq.sezioni.flatMap((s) =>
+    s.parti.flatMap((p) => p.frasi.map((f, i) => ({ frasi: p.frasi, i, f }))),
+  );
+  const n = posti.findIndex((x) => x.f.id === fid);
+  const a = posti[n];
+  const b = posti[n + dir];
+  if (!a || !b) return false;
+  a.frasi[a.i] = b.f;
+  b.frasi[b.i] = a.f;
   return true;
 }
 

@@ -5,7 +5,7 @@
     margin: 12px 0;
   }
   .sezione > h2 {
-    margin-bottom: 8px;
+    margin: 0 0 4px -4px;
   }
   .parte {
     display: grid;
@@ -46,6 +46,44 @@
   }
   .vagone .capo {
     min-height: 32px;
+  }
+  .vagone .icona {
+    min-height: 38px;
+  }
+  .vagone h4 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vagone h4 .sigla {
+    flex: none;
+  }
+  /* titolo di frase o sezione: si tocca per cambiare nome */
+  button.titolo {
+    min-height: 38px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    font-weight: inherit;
+    text-align: left;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .titolo .segno {
+    margin: 0 0 0 4px;
+    width: 14px;
+    height: 14px;
+    color: var(--soft);
+  }
+  .aggiungi {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 18px 0;
+  }
+  .aggiungi button {
+    border-style: dashed;
+    padding-inline: 8px;
   }
   .sigla {
     display: inline-grid;

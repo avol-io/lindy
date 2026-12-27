@@ -63,7 +63,7 @@ export const it = {
     maiSincronizzato: 'Non ancora sincronizzato su questo dispositivo.',
     daSalvare: 'Modifiche da salvare…',
     salvato: 'Salvato su Google Drive',
-    accedi: 'Accedi a Google per aggiornare i dati',
+    accedi: 'Accesso scaduto: si rinnova al prossimo tocco',
     soloQui: 'Dati solo su questo dispositivo',
     errori: {
       popup_failed_to_open: 'Il browser ha bloccato la finestra di Google.',
@@ -90,12 +90,15 @@ export const it = {
     ripasso: 'Ripasso',
     apriBrano: 'Apri il brano',
     durata: 'circa {{min}} min',
-    nessunaSezione: 'Nessuna sezione. Aggiungine una da Struttura.',
-    sezioneVuota: 'Sezione vuota. Aggiungi un Chorus da Struttura.',
+    nessunaSezione: 'Nessuna sezione. Aggiungine una qui sotto.',
+    sezioneVuota: 'Sezione vuota. Aggiungi un Chorus o una frase.',
     chorus: 'Chorus {{n}}',
     frase: 'Frase',
     fraseN: 'Frase {{n}}',
     compatta: 'Compatta',
+    fraseSu: 'Sposta su {{nome}}',
+    fraseGiu: 'Sposta giù {{nome}}',
+    aggiungi: 'Aggiungi in fondo',
   },
   frase: {
     completa: 'completa',
@@ -171,6 +174,11 @@ export const it = {
     sezione: 'Sezione',
     nuovaSezione: 'Nuova sezione',
     fatto: 'Fatto',
+  },
+  nome: {
+    frase: 'Nome della frase',
+    sezione: 'Nome della sezione',
+    rinomina: 'Rinomina {{nome}}',
   },
   blocchi: {
     uno: 'Blocco',

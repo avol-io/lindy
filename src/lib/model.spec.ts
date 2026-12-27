@@ -127,8 +127,19 @@ it('un default modificato si ripristina su tutti i dispositivi', () => {
 it('i default non modificati non finiscono nel documento', () =>
   assert.deepEqual(seed().passi, []));
 it('un file non riconosciuto viene rifiutato', () => {
-  for (const x of [{ ciao: 1 }, null, { v: 3 }, { v: 1 }])
+  for (const x of [{ ciao: 1 }, null, { v: 4 }, { v: 1 }])
     assert.throws(() => sanitize(x), { code: 'format' });
+});
+it('da v2 a v3: stesso contenuto, e le frasi possono avere un nome', () => {
+  const v2 = { ...structuredClone(seed()), v: 2 };
+  assert.deepEqual(sanitize(v2), seed());
+  const d = seed();
+  const { frasi } = d.sequenze[0].sezioni[0].parti[0];
+  frasi[0].nome = ' Entrata ';
+  frasi[1].nome = '  ';
+  const f = sanitize(d).sequenze[0].sezioni[0].parti[0].frasi;
+  assert.equal(f[0].nome, 'Entrata');
+  assert.ok(!('nome' in f[1]));
 });
 it('migrazione v1: conserva le modifiche, completa i vuoti, dispone nelle frasi', () => {
   const m = sanitize(v1());

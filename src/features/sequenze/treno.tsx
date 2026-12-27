@@ -1,10 +1,85 @@
-import { trenino, type Contesto } from '../../app/stato';
+import { apri, struttura, trenino, type Contesto } from '../../app/stato';
 import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
+import { vaiAllaFrase } from '../../app/vai-alla-frase';
 import { useTesti } from '../../i18n';
-import { statoFrase } from '../../i18n/testi';
+import { nomeFrase, statoFrase } from '../../i18n/testi';
 import type { Treno as Dati } from '../../lib/model';
+import type { Vagone as Frase } from '../../lib/timeline';
 import { Vagone } from './vagone';
+
+/** Un titolo che si tocca per cambiare nome. */
+function Titolo({
+  cosa,
+  id,
+  children,
+}: {
+  cosa: 'frase' | 'sezione';
+  id: string;
+  children: string;
+}) {
+  const { t } = useTesti();
+  return (
+    <Tasto
+      className="titolo"
+      aria-label={t('nome.rinomina', { nome: children })}
+      onClick={() => apri({ tipo: 'nome', cosa, id })}
+    >
+      {children} <Segno n="modifica" />
+    </Tasto>
+  );
+}
+
+function Capo({ f, ultima }: { f: Frase; ultima: boolean }) {
+  const { t } = useTesti();
+  const nome = nomeFrase(t, f);
+  const sposta = (dir: 1 | -1) => {
+    struttura.spostaFrase(f.id, dir);
+    vaiAllaFrase(f.id);
+  };
+  return (
+    <>
+      <div className="capo">
+        <h4>
+          {f.sigla && <span className="sigla">{f.sigla}</span>}
+          <Titolo cosa="frase" id={f.id}>
+            {nome}
+          </Titolo>
+        </h4>
+        <Tasto
+          className="icona"
+          aria-label={t('sequenze.fraseSu', { nome })}
+          disabled={f.i === 0}
+          onClick={() => sposta(-1)}
+        >
+          <Segno n="su" />
+        </Tasto>
+        <Tasto
+          className="icona"
+          aria-label={t('sequenze.fraseGiu', { nome })}
+          disabled={ultima}
+          onClick={() => sposta(1)}
+        >
+          <Segno n="giu" />
+        </Tasto>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="stato">
+          {f.stato === 'completa' && <Segno n="completa" />}
+          {statoFrase(t, f)}
+        </span>
+        {f.buchi.some((b) => b.mezzo) && (
+          <Tasto
+            className="mini ml-auto"
+            onClick={() => trenino.compatta(f.id)}
+          >
+            {t('sequenze.compatta')}
+          </Tasto>
+        )}
+      </div>
+    </>
+  );
+}
 
 /** Sezioni, Chorus e frasi della sequenza aperta. */
 export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
@@ -16,7 +91,11 @@ export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
     return <p className="empty">{t('sequenze.nessunaSezione')}</p>;
   return seq.sezioni.map((s, si) => (
     <section key={s.id} className="sezione">
-      <h2>{s.nome || t('comuni.sezione')}</h2>
+      <h2>
+        <Titolo cosa="sezione" id={s.id}>
+          {s.nome || t('comuni.sezione')}
+        </Titolo>
+      </h2>
       {!s.parti.length && <p className="soft">{t('sequenze.sezioneVuota')}</p>}
       {s.parti.map((parte, pi) => {
         const frasi = c.L.frasi.filter((f) => f.si === si && f.pi === pi);
@@ -53,30 +132,7 @@ export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
                 className={`vagone s-${f.stato}`}
                 id={`v-${f.id}`}
               >
-                <div className="capo">
-                  <h4>
-                    {sciolta ? (
-                      t('sequenze.frase')
-                    ) : (
-                      <>
-                        <span className="sigla">{f.sigla}</span>{' '}
-                        {t('sequenze.fraseN', { n: f.fi + 1 })}
-                      </>
-                    )}
-                  </h4>
-                  <span className="stato">
-                    {f.stato === 'completa' && <Segno n="completa" />}
-                    {statoFrase(t, f)}
-                  </span>
-                  {f.buchi.some((b) => b.mezzo) && (
-                    <Tasto
-                      className="mini"
-                      onClick={() => trenino.compatta(f.id)}
-                    >
-                      {t('sequenze.compatta')}
-                    </Tasto>
-                  )}
-                </div>
+                <Capo f={f} ultima={f.i === c.L.frasi.length - 1} />
                 <Vagone f={f} c={c} />
               </article>
             ))}

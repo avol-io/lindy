@@ -253,3 +253,58 @@ describe('Carica file', () => {
     expect(useApp.getState().D).toBe(prima);
   });
 });
+
+describe('frasi e sezioni nella sequenza', () => {
+  const frasi = () =>
+    useApp
+      .getState()
+      .D.sequenze[0].sezioni.flatMap((s) => s.parti.flatMap((p) => p.frasi));
+  const scrivi = async (nome: string) => {
+    const campo = screen.getByLabelText('Nome');
+    await userEvent.clear(campo);
+    if (nome) await userEvent.type(campo, nome);
+    await premi('Salva');
+  };
+
+  it('una frase si rinomina, si sposta e si annulla', async () => {
+    render(<App />);
+    const [a, b] = frasi().map((f) => f.id);
+    await premi('Rinomina Frase 1');
+    await scrivi('Entrata');
+    expect(frasi()[0].nome).toBe('Entrata');
+    expect(
+      screen.getByRole('button', { name: 'Sposta su Entrata' }),
+    ).toBeDisabled();
+    await premi('Sposta giù Entrata');
+    expect(
+      frasi()
+        .slice(0, 2)
+        .map((f) => f.id),
+    ).toEqual([b, a]);
+    await premi('Annulla ultima modifica');
+    expect(frasi()[0].id).toBe(a);
+    await premi('Rinomina Entrata');
+    await scrivi('');
+    expect(frasi()[0]).not.toHaveProperty('nome');
+    expect(
+      screen.getByRole('button', { name: 'Rinomina Frase 1' }),
+    ).toBeVisible();
+  });
+
+  it('in fondo si aggiungono sezioni, Chorus e frasi', async () => {
+    render(<App />);
+    const n = frasi().length;
+    const sezioni = () => useApp.getState().D.sequenze[0].sezioni;
+    await premi('Sezione');
+    await scrivi('Finale');
+    await premi('Chorus Blues');
+    await premi('Frase sciolta');
+    expect(sezioni().at(-1)!.nome).toBe('Finale');
+    expect(
+      sezioni()
+        .at(-1)!
+        .parti.map((p) => p.tipo),
+    ).toEqual(['blues', 'frase']);
+    expect(frasi()).toHaveLength(n + 4);
+  });
+});

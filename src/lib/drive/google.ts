@@ -11,8 +11,10 @@ const GOOGLE_CLIENT_ID =
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const API = 'https://www.googleapis.com/drive/v3/files';
+const ABOUT = 'https://www.googleapis.com/drive/v3/about';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const TOKEN = chiave('token');
+// L'email dell'account, o '1' se non si conosce: c'è finché non si preme "Esci".
 const KNOWN = chiave('google');
 
 interface Token {
@@ -33,6 +35,7 @@ declare global {
           initTokenClient(o: {
             client_id: string;
             scope: string;
+            login_hint?: string;
             callback(r: RispostaToken): void;
             error_callback(e: { type: string }): void;
           }): { requestAccessToken(o: { prompt: string }): void };
@@ -51,34 +54,80 @@ export class ErroreDrive extends Error {
   }
 }
 
-let token: Token | null = null;
-try {
-  token = JSON.parse(sessionStorage.getItem(TOKEN) ?? 'null');
-} catch {
-  /* storage non disponibile */
+// Resta sul dispositivo anche chiudendo l'app. Vale circa un'ora e solo per i
+// file dell'app; senza un server Google non dà un accesso più lungo.
+function leggiToken(): Token | null {
+  try {
+    return JSON.parse(localStorage.getItem(TOKEN) ?? 'null');
+  } catch {
+    return null; // storage non disponibile
+  }
 }
+let token = leggiToken();
+// Accesso, rinnovo o uscita in un'altra scheda. `key` è null se si svuota tutto.
+addEventListener('storage', (e) => {
+  if (e.key === TOKEN || e.key === null) token = leggiToken();
+});
 
 export const connected = () => !!token && token.exp > Date.now();
-export const remembered = () => {
+function noto(): string | null {
   try {
-    return !!localStorage.getItem(KNOWN);
+    return localStorage.getItem(KNOWN);
   } catch {
-    return false;
+    return null;
   }
-};
+}
+function ricorda(chi: string) {
+  try {
+    localStorage.setItem(KNOWN, chi);
+  } catch {
+    /* solo una comodità */
+  }
+}
+export const remembered = () => !!noto();
+/** Lo script di Google è caricato e c'è rete. */
+export const raggiungibile = () =>
+  navigator.onLine && !!window.google?.accounts?.oauth2;
 
 function setToken(t: Token | null) {
   token = t;
   try {
-    if (t) sessionStorage.setItem(TOKEN, JSON.stringify(t));
-    else sessionStorage.removeItem(TOKEN);
+    if (t) localStorage.setItem(TOKEN, JSON.stringify(t));
+    else localStorage.removeItem(TOKEN);
   } catch {
     /* resta in memoria */
   }
 }
 
-// Va chiamata da un clic, altrimenti il browser blocca la finestra di Google.
+// Con l'email Google non chiede quale account usare.
+async function leggiEmail() {
+  if (noto() !== '1') return;
+  try {
+    const r = await api(`${ABOUT}?fields=user(emailAddress)`);
+    const email = (await r.json()).user?.emailAddress;
+    if (email && remembered()) ricorda(email);
+  } catch {
+    /* solo una comodità */
+  }
+}
+
+let inCorso: { da: number; esito: Promise<void> } | null = null;
+/**
+ * Va chiamata da un clic, altrimenti il browser blocca la finestra di Google.
+ * Due richieste nello stesso clic (rinnovo e pulsante) aprono una sola finestra.
+ */
 export function connect(): Promise<void> {
+  if (inCorso && Date.now() - inCorso.da < 1000) return inCorso.esito;
+  const questa = { da: Date.now(), esito: chiedi() };
+  inCorso = questa;
+  const finita = () => {
+    if (inCorso === questa) inCorso = null;
+  };
+  questa.esito.then(finita, finita);
+  return questa.esito;
+}
+function chiedi(): Promise<void> {
+  const chi = noto();
   return new Promise((resolve, reject) => {
     const oauth = window.google?.accounts?.oauth2;
     if (!oauth) return reject(new ErroreDrive('offline'));
@@ -86,6 +135,7 @@ export function connect(): Promise<void> {
       .initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: SCOPE,
+        ...(chi?.includes('@') && { login_hint: chi }),
         callback(r) {
           if (r.error) return reject(new ErroreDrive(r.error));
           if (!String(r.scope).split(' ').includes(SCOPE))
@@ -94,16 +144,13 @@ export function connect(): Promise<void> {
             value: r.access_token,
             exp: Date.now() + (r.expires_in - 60) * 1000,
           });
-          try {
-            localStorage.setItem(KNOWN, '1');
-          } catch {
-            /* solo una comodità */
-          }
+          if (!remembered()) ricorda('1');
           resolve();
+          void leggiEmail();
         },
         error_callback: (e) => reject(new ErroreDrive(e.type)),
       })
-      .requestAccessToken({ prompt: remembered() ? '' : 'select_account' });
+      .requestAccessToken({ prompt: chi ? '' : 'select_account' });
   });
 }
 

@@ -7,12 +7,14 @@ import {
   connect,
   connected,
   disconnect,
+  raggiungibile,
   readRemote,
   remembered,
   writeRemote,
 } from '../lib/drive/google';
 import {
   dataDopo,
+  frasiDi,
   merge,
   newId,
   newParte,
@@ -34,7 +36,7 @@ import {
   type TipoParte,
   type Treno,
 } from '../lib/model';
-import { segnala } from '../lib/non-salvato';
+import { segnala, useNonSalvato } from '../lib/non-salvato';
 import '../lib/preferenze';
 import { applica, type Voce } from '../lib/scambio';
 import * as T from '../lib/timeline';
@@ -60,6 +62,7 @@ export interface Ui {
 export type Finestra =
   | { tipo: 'nuova' | 'struttura' | 'ripasso' | 'categorie' | 'impostazioni' }
   | { tipo: 'dettagli'; seleziona?: boolean }
+  | { tipo: 'nome'; cosa: 'frase' | 'sezione'; id: string }
   | { tipo: 'passo'; id: string | null }
   | { tipo: 'anteprima'; file: Doc };
 
@@ -104,7 +107,7 @@ function readLocal(): Pick<Stato, 'D' | 'pending'> {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (s) {
       copiaV1(s.doc, 'dispositivo');
-      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v === 1 };
+      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v !== 3 };
     }
   } catch {
     /* illeggibile: si riparte dall'esempio */
@@ -420,8 +423,9 @@ export const trenino = {
 
 // ---------- Struttura ----------
 export const struttura = {
-  /** Senza `i` aggiunge all'ultima sezione. */
-  aggiungiParte: (tipo: TipoParte, i?: number) =>
+  /** Senza `i` aggiunge all'ultima sezione. Restituisce l'id della prima frase. */
+  aggiungiParte(tipo: TipoParte, i?: number): string {
+    const parte = newParte(tipo);
     sezioni((l) => {
       if (!l.length)
         l.push({
@@ -429,17 +433,18 @@ export const struttura = {
           nome: i18n.t('sequenze.sezioneNuova'),
           parti: [],
         });
-      (i === undefined ? l.at(-1)! : l[i]).parti.push(newParte(tipo));
-    }),
+      (i === undefined ? l.at(-1)! : l[i]).parti.push(parte);
+    });
+    return parte.frasi[0].id;
+  },
   togliParte: (i: number, j: number) => sezioni((l) => l[i].parti.splice(j, 1)),
-  aggiungiSezione: () =>
-    sezioni((l) =>
-      l.push({
-        id: newId('sezione'),
-        nome: i18n.t('struttura.nuovaSezione'),
-        parti: [],
-      }),
-    ),
+  /** Restituisce l'id della sezione. */
+  aggiungiSezione(): string {
+    const id = newId('sezione');
+    const nome = i18n.t('struttura.nuovaSezione');
+    sezioni((l) => l.push({ id, nome, parti: [] }));
+    return id;
+  },
   togliSezione: (i: number) => sezioni((l) => l.splice(i, 1)),
   spostaSezione: (i: number, dir: 1 | -1) =>
     sezioni((l) => l.splice(i + dir, 0, ...l.splice(i, 1))),
@@ -447,6 +452,23 @@ export const struttura = {
     sezioni((l) => {
       l[i].nome = nome;
     }),
+  /** Dalla finestra del nome. Una frase senza nome torna a "Frase 1". */
+  nomina(cosa: 'frase' | 'sezione', id: string, nome: string) {
+    change((s) => {
+      if (cosa === 'sezione') {
+        const sez = s.sezioni.find((x) => x.id === id);
+        if (sez) sez.nome = nome;
+        return;
+      }
+      const f = frasiDi(s).find((x) => x.id === id);
+      if (!f) return;
+      if (nome) f.nome = nome;
+      else delete f.nome;
+    });
+    chiudi();
+  },
+  spostaFrase: (id: string, dir: 1 | -1) =>
+    change((s) => T.spostaFrase(s, id, dir)),
 };
 
 // ---------- Sequenze e blocchi ----------
@@ -613,16 +635,33 @@ export function alRitorno() {
   if (pending || !recente) void sync();
   else statoDrive(); // l'accesso può essere scaduto nel frattempo
 }
+// Dopo un rinnovo non riuscito non si riprova a ogni tocco: c'è "Riprova".
+let rinnovoTentato = false;
+function collega() {
+  rinnovoTentato = true;
+  connect().then(() => {
+    rinnovoTentato = false;
+    set({ note: null });
+    void sync();
+  }, fail);
+}
 export const drive = {
   collegaOEsci() {
     if (connected()) {
       disconnect();
       return statoDrive();
     }
-    connect().then(() => {
-      set({ note: null });
-      void sync();
-    }, fail);
+    collega();
+  },
+  /**
+   * A ogni tocco sulla pagina: se l'accesso è scaduto lo rinnova. Google lo
+   * permette solo da un tocco, e apre per un attimo la sua finestra.
+   */
+  rinnova() {
+    if (rinnovoTentato || connected() || !remembered()) return;
+    if (!raggiungibile()) return;
+    if (useNonSalvato.getState().motivi.includes('ripasso')) return;
+    collega();
   },
   /** Se l'accesso è scaduto lo chiede di nuovo, poi sincronizza. */
   sincronizzaOra: () => (connected() ? void sync() : drive.collegaOEsci()),
@@ -646,6 +685,13 @@ export function avvia() {
     if (!document.hidden) alRitorno();
   });
   addEventListener('online', () => void sync());
+  // Prima dei pulsanti: "Collega" ed "Esci" trovano già la richiesta in corso.
+  document.addEventListener('click', drive.rinnova, { capture: true });
+  // Accesso o uscita in un'altra scheda.
+  addEventListener('storage', () => {
+    statoDrive();
+    if (connected() && get().pending) void sync();
+  });
   void sync();
 }
 

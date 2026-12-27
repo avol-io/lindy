@@ -17,7 +17,8 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 
 ## Come si usa
 
-- **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Da **Struttura** aggiungi Chorus, frasi e sezioni.
+- **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Con i pulsanti in fondo alla sequenza aggiungi Chorus, frasi e sezioni. Da **Struttura** riordini le sezioni ed elimini ciò che non serve.
+- Tocca il titolo di una frase o di una sezione per darle un nome. Le frecce accanto alla frase la scambiano con quella vicina, passi compresi.
 - I chip di **Prossimo** aggiungono in fondo. Tocca un buco per riempirlo, o un passo per inserire prima o dopo.
 - Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
 - A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.
@@ -45,7 +46,7 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 - La sincronizzazione parte all'avvio, dopo ogni modifica e quando torna la rete. Quando riporti l'app in primo piano parte solo se ci sono modifiche da salvare o se sono passati 5 minuti. Per forzarla: ⚙ › **Sincronizza ora**.
 - Una copia resta nel browser, così le modifiche non si perdono se Drive non risponde.
 - Se modifichi da due dispositivi, per ogni passo, blocco o sequenza vale la modifica più recente.
-- L'accesso a Google dura circa un'ora. Poi serve un clic su "Collega Google Drive"; intanto le modifiche restano sul dispositivo.
+- L'accesso a Google dura circa un'ora e resta valido anche chiudendo l'app. Quando scade si rinnova al primo tocco: la finestra di Google può comparire per un attimo, e chiede di accedere solo se sei uscito dal tuo account. Se non riesce, usa **Riprova**; intanto le modifiche restano sul dispositivo. **Esci** fa dimenticare l'accesso.
 - Chiunque apra il sito vede solo l'app vuota con i passi di esempio: i tuoi dati sono nel tuo Drive.
 
 ## Cambiare la configurazione di base

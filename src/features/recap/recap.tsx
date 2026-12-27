@@ -2,6 +2,7 @@
 import { Segno } from '../../app/ui/segno';
 import type { ReactNode } from 'react';
 import { cambiaUi, useApp } from '../../app/stato';
+import { vaiAllaFrase } from '../../app/vai-alla-frase';
 import { useTesti } from '../../i18n';
 import type { Posizione } from '../../lib/model';
 import type { Disposizione, Vagone } from '../../lib/timeline';
@@ -57,6 +58,9 @@ function Fascia({
   );
 }
 
+const taglia = (r: string, max: number) =>
+  r.length > max ? r.slice(0, max - 1) + '…' : r;
+
 /** Il nome diviso in righe che stanno sotto il passo; se ne mostrano due. */
 function righe(nome: string, max: number): string[] {
   const l = [''];
@@ -65,18 +69,7 @@ function righe(nome: string, max: number): string[] {
     if (l[n] && (l[n] + ' ' + parola).length > max) l.push(parola);
     else l[n] = (l[n] + ' ' + parola).trim();
   }
-  return l
-    .slice(0, 2)
-    .map((r) => (r.length > max ? r.slice(0, max - 1) + '…' : r));
-}
-
-function vaiAllaFrase(id: string) {
-  const v = document.getElementById('v-' + id);
-  v?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  v?.animate(
-    [{ outline: '4px solid #ff7a59' }, { outline: '4px solid transparent' }],
-    1400,
-  );
+  return l.slice(0, 2).map((r) => taglia(r, max));
 }
 
 function Percorso({ L }: { L: Disposizione }) {
@@ -148,7 +141,9 @@ export function Recap({ L }: { L: Disposizione }) {
       <path className="conf-f" d={`M${x(f.abs)} 48V196`} />
       <text className="fr" x={x(f.abs) + 5} y={58}>
         {f.sigla && `${f.sigla} · `}
-        {t('recap.frase', { n: f.fi + 1 })}
+        {f.nome
+          ? taglia(f.nome, Math.floor((f.len * PX) / 6.2) - 5)
+          : t('recap.frase', { n: f.fi + 1 })}
       </text>
       {f.buchi
         .filter((b) => b.mezzo || f.stato !== 'vuota')

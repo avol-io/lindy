@@ -3,7 +3,7 @@ import { Fragment, useEffect } from 'react';
 import { chiudi, type Contesto } from '../../app/stato';
 import { TitoloFinestra } from '../../app/ui/finestra';
 import { useTesti } from '../../i18n';
-import { tempi } from '../../i18n/testi';
+import { nomeFrase, tempi } from '../../i18n/testi';
 import type { Sequenza } from '../../lib/model';
 import { segnala } from '../../lib/non-salvato';
 import type { Disposizione, Vagone } from '../../lib/timeline';
@@ -114,7 +114,7 @@ export function Ripasso({ c }: { c: Contesto }) {
                     <span className="sigla">{f.sigla}</span>{' '}
                   </>
                 )}
-                {t('sequenze.fraseN', { n: f.fi + 1 })}
+                {nomeFrase(t, f)}
               </h5>
               <Righe f={f} L={L} />
             </section>

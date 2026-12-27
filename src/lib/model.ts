@@ -37,6 +37,8 @@ export interface Pezzo extends Voce {
 }
 export interface Frase {
   id: string;
+  /** Scelto dall'utente. Se manca vale la posizione: "Frase 1". */
+  nome?: string;
   items: Pezzo[];
 }
 export interface Parte {
@@ -65,7 +67,7 @@ export interface Sequenza extends Base, Treno {
 }
 /** Il documento salvato: solo ciò che è dell'utente. */
 export interface Doc {
-  v: 2;
+  v: 3;
   passi: Passo[];
   blocchi: Blocco[];
   categorie: Categoria[];
@@ -122,7 +124,7 @@ export function impostaBase(file: Record<Lingua, unknown>) {
   const leggi = (x: unknown): Doc => {
     const d = sanitize(x);
     return {
-      v: 2,
+      v: 3,
       passi: mai(d.passi),
       blocchi: mai(d.blocchi),
       categorie: mai(d.categorie),
@@ -201,13 +203,24 @@ const passo = (o: Ignoto): Passo => ({
   ...(o.video && { video: String(o.video) }), // link YouTube, facoltativo
 });
 
+/** Si salva solo se c'è, così due copie uguali restano uguali. */
+const nomeFrase = (x: unknown): { nome?: string } => {
+  const nome = String(x ?? '').trim();
+  return nome ? { nome } : {};
+};
+
 /** Accetta solo un documento riconoscibile; lancia ErroreFormato se non lo è. */
 export function sanitize(doc: Ignoto): Doc {
   if (doc?.v === 1) doc = migrate(doc);
-  if (!doc || doc.v !== 2 || !KINDS.every((k) => Array.isArray(doc[k])))
+  // Da v2 a v3 le frasi possono avere un nome: il resto non cambia.
+  if (
+    !doc ||
+    ![2, 3].includes(doc.v) ||
+    !KINDS.every((k) => Array.isArray(doc[k]))
+  )
     throw new ErroreFormato('Documento non riconosciuto');
   return {
-    v: 2,
+    v: 3,
     passi: doc.passi.filter(ok).map(passo),
     blocchi: doc.blocchi.filter(ok).map((o: Ignoto) => ({
       ...comune(o),
@@ -235,6 +248,7 @@ export function sanitize(doc: Ignoto): Doc {
                 .filter(ok)
                 .map((f) => ({
                   id: String(f.id),
+                  ...nomeFrase(f.nome),
                   items: arr(f.items)
                     .filter((i) => ok(i) && i.ref)
                     .map((i) =>
@@ -265,7 +279,7 @@ export function sanitize(doc: Ignoto): Doc {
   };
 }
 
-// v1 → v2. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
+// v1 → v3. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
 // due dispositivi, anche in lingue diverse, ottengono lo stesso risultato.
 function migrate(doc: Ignoto): Ignoto {
   if (!['passi', 'blocchi', 'sequenze'].every((k) => Array.isArray(doc[k])))
@@ -288,7 +302,7 @@ function migrate(doc: Ignoto): Ignoto {
     items: arr(o.items).map((ref) => ({ ref })),
   }));
   const db = resolve({
-    v: 2,
+    v: 3,
     passi: passi.map(passo),
     blocchi,
     categorie: [],
@@ -312,7 +326,7 @@ function migrate(doc: Ignoto): Ignoto {
       });
     return { ...o, sezioni: [{ id: `${o.id}-s1`, nome: 'Tema', parti }] };
   });
-  return { v: 2, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
+  return { v: 3, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
 }
 
 // ---------- Unione ----------
@@ -344,7 +358,7 @@ export function merge(a: Doc, b: Doc): Doc {
     return [...m.values()].filter((o) => !(tomb[o.id] >= o.upd));
   };
   return {
-    v: 2,
+    v: 3,
     tomb,
     passi: unisci(a.passi, b.passi),
     blocchi: unisci(a.blocchi, b.blocchi),

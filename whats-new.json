@@ -1,5 +1,23 @@
 [
   {
+    "id": "aggiungi-in-fondo",
+    "type": "new",
+    "it": "In fondo alla sequenza ci sono i pulsanti per aggiungere un Chorus, una frase o una sezione, senza aprire Struttura. Per cambiare nome a una sezione tocca il suo titolo.",
+    "en": "At the end of the sequence there are buttons to add a Chorus, a phrase or a section, without opening Structure. To rename a section, tap its title."
+  },
+  {
+    "id": "frasi-nome-ordine",
+    "type": "new",
+    "it": "Puoi dare un nome a ogni frase: tocca il suo titolo. Con le frecce la sposti prima o dopo le altre, con tutti i suoi passi.",
+    "en": "You can name each phrase: tap its title. Use the arrows to move it before or after the others, with all its moves."
+  },
+  {
+    "id": "accesso-ricordato",
+    "type": "improved",
+    "it": "L'app ricorda l'accesso a Google Drive anche quando la chiudi. Quando scade, si rinnova al primo tocco: la finestra di Google può comparire per un attimo.",
+    "en": "The app remembers your Google Drive sign-in even after you close it. When it expires, it renews at your first tap: the Google window may appear for a moment."
+  },
+  {
     "id": "ripasso-raggruppato",
     "type": "improved",
     "it": "Nel Ripasso ogni frase ha un bordo colorato che la distingue dalle altre. Anche i passi di un blocco sono raggruppati, sotto il nome del blocco.",

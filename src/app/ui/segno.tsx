@@ -11,6 +11,7 @@ const SEGNI = {
   giu: <path d="M12 5v14M6 13l6 6 6-6" />,
   indietro: <path d="M19 12H5M11 6l-6 6 6 6" />,
   avanti: <path d="M5 12h14M13 6l6 6-6 6" />,
+  modifica: <path d="M4 20l1-4.500L16.5 4l3.500 3.500L8.500 19z" />,
   annulla: (
     <path d="M8.5 4L4 8.500l4.5 4.500M4.5 8.500H14a5.5 5.5 0 0 1 0 11H8" />
   ),

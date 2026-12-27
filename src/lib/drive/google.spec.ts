@@ -31,7 +31,7 @@ function finto(url: string, o: RequestInit = {}) {
   return Response.json({});
 }
 
-async function app(canale: 'production' | 'beta') {
+async function app(canale: 'production' | 'beta', exp = Date.now() + 1e6) {
   vi.resetModules();
   vi.stubGlobal('__APP_BUILD__', { version: 'v1.0.0', channel: canale });
   vi.doMock('../build-info', async () => {
@@ -44,10 +44,7 @@ async function app(canale: 'production' | 'beta') {
     };
   });
   const prefisso = canale === 'beta' ? 'lindy-beta.' : 'lindy.';
-  sessionStorage.setItem(
-    `${prefisso}token`,
-    JSON.stringify({ value: 'x', exp: Date.now() + 1e6 }),
-  );
+  localStorage.setItem(`${prefisso}token`, JSON.stringify({ value: 'x', exp }));
   // Moduli nuovi: la base va messa di nuovo, prima dello store.
   (await import('../model')).impostaBase({
     it: baseIn('it'),
@@ -140,4 +137,103 @@ it('una sincronizzazione fallita non conta come ultima', async () => {
   const { sync, useApp } = await app('production');
   await sync();
   expect(useApp.getState().ultimaSync).toBeNull();
+});
+
+describe('accesso ricordato', () => {
+  /** Google finto: `rispondi` chiude la finestra aperta per ultima. */
+  function google() {
+    const chieste: { login_hint?: string; prompt: string }[] = [];
+    let ultima: Parameters<
+      NonNullable<
+        NonNullable<NonNullable<typeof window.google>['accounts']>['oauth2']
+      >['initTokenClient']
+    >[0];
+    vi.stubGlobal('google', {
+      accounts: {
+        oauth2: {
+          initTokenClient: (o: typeof ultima) => ({
+            requestAccessToken({ prompt }: { prompt: string }) {
+              ultima = o;
+              chieste.push({ login_hint: o.login_hint, prompt });
+            },
+          }),
+        },
+      },
+    });
+    return {
+      chieste,
+      concedi: () =>
+        ultima.callback({
+          access_token: 'nuovo',
+          expires_in: 3600,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+        }),
+      chiudi: () => ultima.error_callback({ type: 'popup_closed' }),
+    };
+  }
+  const scaduto = async (chi = 'io@example.com') => {
+    localStorage.setItem('lindy.google', chi);
+    file.p = { app: 'lindy-hop', doc: con('Vera') };
+    return app('production', 1);
+  };
+
+  it('scaduto, si rinnova da solo una volta e sincronizza', async () => {
+    const g = google();
+    const { drive, useApp } = await scaduto();
+    expect(useApp.getState().collegato).toBe(false);
+    drive.rinnova();
+    drive.rinnova();
+    drive.collegaOEsci(); // il pulsante, nello stesso tocco
+    expect(g.chieste).toEqual([{ login_hint: 'io@example.com', prompt: '' }]);
+    g.concedi();
+    await vi.waitFor(() =>
+      expect(useApp.getState().D.sequenze[0].nome).toBe('Vera'),
+    );
+    expect(useApp.getState().collegato).toBe(true);
+    drive.rinnova();
+    expect(g.chieste).toHaveLength(1);
+    // Resta anche riaprendo l'app.
+    expect(JSON.parse(localStorage.getItem('lindy.token')!).value).toBe(
+      'nuovo',
+    );
+  });
+  it('impara l’email dell’account per il rinnovo dopo', async () => {
+    const g = google();
+    vi.stubGlobal('fetch', async (url: string, o?: RequestInit) =>
+      url.includes('/about?')
+        ? Response.json({ user: { emailAddress: 'io@example.com' } })
+        : finto(url, o),
+    );
+    const { drive } = await scaduto('1');
+    drive.rinnova();
+    expect(g.chieste[0].login_hint).toBeUndefined();
+    g.concedi();
+    await vi.waitFor(() =>
+      expect(localStorage.getItem('lindy.google')).toBe('io@example.com'),
+    );
+  });
+  it('se non riesce non insiste a ogni tocco', async () => {
+    const g = google();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { drive, useApp } = await scaduto();
+    drive.rinnova();
+    g.chiudi();
+    await vi.waitFor(() => expect(useApp.getState().note).toBe('popup_closed'));
+    drive.rinnova();
+    expect(g.chieste).toHaveLength(1);
+    drive.sincronizzaOra(); // "Riprova"
+    expect(g.chieste).toHaveLength(2);
+  });
+  it('non parte durante il Ripasso né dopo "Esci"', async () => {
+    const g = google();
+    const { drive } = await scaduto();
+    const { segnala } = await import('../non-salvato');
+    segnala('ripasso', true);
+    drive.rinnova();
+    segnala('ripasso', false);
+    (await import('./google')).disconnect();
+    drive.rinnova();
+    expect(g.chieste).toEqual([]);
+    expect(localStorage.getItem('lindy.token')).toBeNull();
+  });
 });
