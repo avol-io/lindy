@@ -1,5 +1,11 @@
 [
   {
+    "id": "nuovi-passi-di-base",
+    "type": "new",
+    "it": "I passi di partenza sono più numerosi e spiegati meglio: tra i nuovi Tuck Turn, Duck Walk, Box Step e Stomp, con le categorie Jazz step e Segnaposto. Alcuni passi già presenti cambiano nome o durata: controlla le sequenze che li usano. Le versioni che hai modificato restano le tue.",
+    "en": "There are more starting moves, with better explanations: new ones include Tuck Turn, Duck Walk, Box Step and Stomp, with the Jazz step and Marker categories. Some existing moves change name or length: check the sequences that use them. The versions you edited stay yours."
+  },
+  {
     "id": "segnaposto",
     "type": "new",
     "it": "Un passo può durare 0 tempi: diventa un segnaposto, che ricorda qualcosa o cambia la posizione da aperta a chiusa e viceversa. Con + Nota in \"Prossimo\" scrivi un appunto che resta solo in quella sequenza o in quel blocco. Aggiorna l'app su tutti i tuoi dispositivi.",

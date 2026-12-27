@@ -197,16 +197,6 @@ it('in inglese si traducono solo i default non modificati', () => {
   assert.equal(categorie[0].nome, 'Basic moves');
   assert.equal(passi[2].da, 'aperta');
 });
-it('la base è la stessa nelle due lingue, testi a parte', () => {
-  const senzaTesti = (l: 'it' | 'en') =>
-    JSON.parse(
-      JSON.stringify(baseIn(l), (k, x) =>
-        k === 'nome' || k === 'desc' ? undefined : x,
-      ),
-    );
-  assert.deepEqual(senzaTesti('en'), senzaTesti('it'));
-  assert.ok(baseIn('it').passi.length && baseIn('it').sequenze.length);
-});
 
 const conSegnaposto = () => {
   const d = seed();

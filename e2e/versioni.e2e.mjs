@@ -81,10 +81,10 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
         .toBe(true);
       // Anche le modifiche restano.
       const pezzi = p.locator('.pezzo:not(.segue)');
-      await expect(pezzi).toHaveCount(2);
+      const prima = await pezzi.count();
       await p.locator('.chip:not(.tN)').first().click();
       await p.reload();
-      await expect(pezzi).toHaveCount(3);
+      await expect(pezzi).toHaveCount(prima + 1);
     });
 
     test('senza rete ci sono anche i passi di base, nelle due lingue', async ({
@@ -95,10 +95,10 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       await context.setOffline(true);
       await p.goto(p.url().split('#')[0] + '#passi');
       await p.reload();
-      await expect(p.getByText('Cambio Basic')).toBeVisible();
+      await expect(p.getByText('Cambio di posto (Basic)')).toBeVisible();
       await bottone(p, 'Impostazioni').click();
       await p.getByLabel('Lingua').selectOption('en');
-      await expect(p.getByText('Basic Change')).toBeVisible();
+      await expect(p.getByText('Change of Places (Basic)')).toBeVisible();
       expect(p.errori).toEqual([]);
     });
 
@@ -118,7 +118,7 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
     test('Condividi, poi Carica file', async ({ context, sito }) => {
       const p = await apri(context, `${sito.url}/${canale}/`);
       const pezzi = p.locator('.pezzo:not(.segue)');
-      await expect(pezzi).toHaveCount(2);
+      const prima = await pezzi.count();
       await bottone(p, 'Impostazioni').click();
       const [scaricato] = await Promise.all([
         p.waitForEvent('download'),
@@ -142,14 +142,14 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
 
       // Dopo una modifica il file riporta la sequenza di prima.
       await p.locator('.chip:not(.tN)').first().click();
-      await expect(pezzi).toHaveCount(3);
+      await expect(pezzi).toHaveCount(prima + 1);
       await bottone(p, 'Impostazioni').click();
       await carica();
-      await expect(d.getByLabel('Sequenza di esempio')).toBeChecked();
+      await expect(d.getByLabel('Sequenza lezione')).toBeChecked();
       await p.screenshot({ path: `e2e/.risultati/anteprima-${canale}.png` });
       await bottone(p, 'Unisci (1)').click();
       await expect(d).toHaveCount(0);
-      await expect(pezzi).toHaveCount(2);
+      await expect(pezzi).toHaveCount(prima);
       expect(p.errori).toEqual([]);
     });
 

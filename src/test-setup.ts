@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { cleanup } from '@testing-library/react';
 import { impostaBase } from './lib/model';
 
-// La vera configurazione di base, che nell'app arriva da lib/base.ts.
+// Una base fissa per le prove. Quella vera la controlla lib/base.spec.ts.
 const file = (lingua: string) =>
-  JSON.parse(readFileSync(`public/base/${lingua}.json`, 'utf8'));
+  JSON.parse(readFileSync(`tests/base/${lingua}.json`, 'utf8'));
 impostaBase({ it: file('it'), en: file('en') });
 
 // jsdom non ha matchMedia.

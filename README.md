@@ -54,9 +54,10 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 
 I passi, le categorie, i blocchi e la sequenza con cui parte l'app stanno in `public/base/it.json` e `public/base/en.json`, nello stesso formato del file su Drive e di quello di **Condividi**.
 
-- I due file hanno gli stessi elementi con gli stessi `id`; cambiano solo i testi. `npm test` lo controlla.
+- I due file hanno gli stessi elementi con gli stessi `id`; cambiano solo i testi, note comprese. `npm test` lo controlla.
 - Le modifiche a passi e categorie arrivano a tutti, tranne dove l'utente ha già una sua versione. Blocchi e sequenze valgono solo per chi apre l'app la prima volta.
-- Un `id` già pubblicato non si cambia e non si toglie: le sequenze salvate lo usano.
+- L'`id` di un passo o di una categoria già pubblicati non si cambia e non si toglie: le sequenze salvate lo usano. Blocchi e sequenze si possono sostituire, perché ognuno ne ha già la sua copia.
+- Le prove usano una copia fissa in `tests/base/`, che non va aggiornata.
 - `Condividi` esporta in una sola lingua: per usarlo come base serve anche la traduzione nell'altro file.
 
 ## Regole di collegamento

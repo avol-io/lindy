@@ -377,6 +377,12 @@ for (const [largo, alto] of [
           reducedMotion: 'reduce',
         });
         await c.route(/google|youtube/, (r) => r.abort());
+        // L'app di partenza ha i default di allora.
+        await c.route(/base\/(it|en)\.json/, (r) =>
+          r.fulfill({
+            path: `tests/base/${/en\.json/.test(r.request().url()) ? 'en' : 'it'}.json`,
+          }),
+        );
         const p = await c.newPage();
         p.errori = [];
         p.on('pageerror', (e) => p.errori.push(String(e)));
