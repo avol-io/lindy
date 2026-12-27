@@ -1,10 +1,11 @@
 import { apri, struttura, trenino, type Contesto } from '../../app/stato';
+import { Togli } from '../../app/ui/elimina';
 import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { vaiAllaFrase } from '../../app/vai-alla-frase';
 import { useTesti } from '../../i18n';
-import { nomeFrase, statoFrase } from '../../i18n/testi';
-import type { Treno as Dati } from '../../lib/model';
+import { formaParte, nomeFrase, statoFrase } from '../../i18n/testi';
+import type { Parte, Treno as Dati } from '../../lib/model';
 import type { Vagone as Frase } from '../../lib/timeline';
 import { Vagone } from './vagone';
 
@@ -29,6 +30,10 @@ function Titolo({
     </Tasto>
   );
 }
+
+/** Ha passi suoi, non solo quelli che arrivano dalla frase prima. */
+const vagoneConPassi = (f: Frase) => f.parte.frasi[f.fi].items.length > 0;
+const vuota = (p: Parte) => p.frasi.every((f) => !f.items.length);
 
 function Capo({ f, ultima }: { f: Frase; ultima: boolean }) {
   const { t } = useTesti();
@@ -62,6 +67,11 @@ function Capo({ f, ultima }: { f: Frase; ultima: boolean }) {
         >
           <Segno n="giu" />
         </Tasto>
+        <Togli
+          nome={nome}
+          vuoto={!vagoneConPassi(f)}
+          onElimina={() => struttura.elimina('frase', f.id)}
+        />
       </div>
       <div className="flex items-center gap-2">
         <span className="stato">
@@ -91,11 +101,18 @@ export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
     return <p className="empty">{t('sequenze.nessunaSezione')}</p>;
   return seq.sezioni.map((s, si) => (
     <section key={s.id} className="sezione">
-      <h2>
-        <Titolo cosa="sezione" id={s.id}>
-          {s.nome || t('comuni.sezione')}
-        </Titolo>
-      </h2>
+      <div className="capo">
+        <h2>
+          <Titolo cosa="sezione" id={s.id}>
+            {s.nome || t('comuni.sezione')}
+          </Titolo>
+        </h2>
+        <Togli
+          nome={s.nome || t('comuni.sezione')}
+          vuoto={s.parti.every(vuota)}
+          onElimina={() => struttura.elimina('sezione', s.id)}
+        />
+      </div>
       {!s.parti.length && <p className="soft">{t('sequenze.sezioneVuota')}</p>}
       {s.parti.map((parte, pi) => {
         const frasi = c.L.frasi.filter((f) => f.si === si && f.pi === pi);
@@ -111,17 +128,20 @@ export function Treno({ seq, c }: { seq: Dati; c: Contesto }) {
                 ) : (
                   <>
                     {t('sequenze.chorus', { n: chorus.indexOf(parte) + 1 })}{' '}
-                    <span className="soft">
-                      {parte.tipo === 'aaba'
-                        ? t('parti.breve.aaba')
-                        : t('parti.breve.blues')}
-                    </span>
+                    <span className="soft">{formaParte(t, parte)}</span>
                   </>
                 )}
               </h3>
               <span className="conto">
                 {usati}/{tot}
               </span>
+              {!sciolta && (
+                <Togli
+                  nome={t('sequenze.chorus', { n: chorus.indexOf(parte) + 1 })}
+                  vuoto={vuota(parte)}
+                  onElimina={() => struttura.elimina('parte', parte.id)}
+                />
+              )}
             </div>
             <div className="barra" aria-hidden="true">
               <i style={{ width: `${(usati / tot) * 100}%` }} />

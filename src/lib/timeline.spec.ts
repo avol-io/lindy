@@ -332,3 +332,15 @@ describe('spostare una frase', () => {
     assert.deepEqual(ids(s), prima);
   });
 });
+
+it('eliminare una frase: le altre avanzano, la parte vuota sparisce', () => {
+  const s = seq('aaba', [['P1', 0]], [['P2', 0]], [['P5', 0]]);
+  T.eliminaFrase(s, 'c-f2');
+  assert.deepEqual(see(s), [[['P1', 0]], [['P5', 0]], []]);
+  assert.deepEqual(
+    T.layout(db, s).frasi.map((f) => f.sigla),
+    ['A', 'A', 'B'],
+  );
+  for (const id of ['c-f1', 'c-f3', 'c-f4']) T.eliminaFrase(s, id);
+  assert.deepEqual(s.sezioni[0].parti, []);
+});

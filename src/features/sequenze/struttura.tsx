@@ -4,7 +4,8 @@ import { TitoloFinestra } from '../../app/ui/finestra';
 import { Segno } from '../../app/ui/segno';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
-import { TIPI_PARTE, type Sequenza, type TipoParte } from '../../lib/model';
+import { formaParte } from '../../i18n/testi';
+import { TIPI_PARTE, type Sequenza } from '../../lib/model';
 
 /** Sezioni, Chorus e frasi: si salva a ogni tocco. */
 export function Struttura({ o }: { o: Sequenza }) {
@@ -49,7 +50,10 @@ export function Struttura({ o }: { o: Sequenza }) {
           </div>
           {s.parti.map((x, j) => {
             const n = x.frasi.reduce((k, f) => k + f.items.length, 0);
-            const nome = t(`parti.${x.tipo as TipoParte}`);
+            const nome =
+              x.tipo === 'frase'
+                ? t('parti.frase')
+                : `Chorus ${formaParte(t, x)}`;
             return (
               <div key={x.id} className="capo voce">
                 <span>

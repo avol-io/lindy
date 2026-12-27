@@ -307,4 +307,44 @@ describe('frasi e sezioni nella sequenza', () => {
     ).toEqual(['blues', 'frase']);
     expect(frasi()).toHaveLength(n + 4);
   });
+
+  it('si eliminano frasi, Chorus e sezioni; con passi serve conferma', async () => {
+    render(<App />);
+    const n = frasi().length;
+    await premi('Elimina Frase 1');
+    expect(frasi()).toHaveLength(n);
+    await premi('Conferma: elimina Frase 1');
+    expect(frasi()).toHaveLength(n - 1);
+    expect(screen.getByText('AAB')).toBeVisible();
+    await premi('Annulla ultima modifica');
+    expect(frasi()).toHaveLength(n);
+    await premi('Chorus Blues');
+    await premi('Elimina Chorus 2'); // vuoto: subito
+    expect(frasi()).toHaveLength(n);
+    await premi('Elimina Tema');
+    await premi('Conferma: elimina Tema');
+    expect(useApp.getState().D.sequenze[0].sezioni).toEqual([]);
+  });
+
+  it('Ripeti rimette ciò che si è annullato, fino a una modifica nuova', async () => {
+    render(<App />);
+    const n = frasi().length;
+    const ripeti = () =>
+      screen.getByRole('button', { name: 'Ripeti modifica annullata' });
+    expect(ripeti()).toBeDisabled();
+    await premi('Frase sciolta');
+    await premi('Chorus Blues');
+    await premi('Annulla ultima modifica');
+    await premi('Annulla ultima modifica');
+    expect(frasi()).toHaveLength(n);
+    await userEvent.click(ripeti());
+    expect(frasi()).toHaveLength(n + 1);
+    await userEvent.click(ripeti());
+    expect(frasi()).toHaveLength(n + 4);
+    expect(ripeti()).toBeDisabled();
+    await premi('Annulla ultima modifica');
+    expect(frasi()).toHaveLength(n + 1);
+    await premi('Frase sciolta');
+    expect(ripeti()).toBeDisabled();
+  });
 });

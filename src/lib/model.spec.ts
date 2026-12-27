@@ -141,6 +141,15 @@ it('da v2 a v3: stesso contenuto, e le frasi possono avere un nome', () => {
   assert.equal(f[0].nome, 'Entrata');
   assert.ok(!('nome' in f[1]));
 });
+it('un Chorus a cui manca una frase resta così, in v2 si completa', () => {
+  const d = seed();
+  const { frasi } = d.sequenze[0].sezioni[0].parti[0];
+  frasi.splice(1, 1);
+  const quante = (x: unknown) =>
+    sanitize(x).sequenze[0].sezioni[0].parti[0].frasi.length;
+  assert.equal(quante(d), 3);
+  assert.equal(quante({ ...d, v: 2 }), 4);
+});
 it('migrazione v1: conserva le modifiche, completa i vuoti, dispone nelle frasi', () => {
   const m = sanitize(v1());
   assert.deepEqual(

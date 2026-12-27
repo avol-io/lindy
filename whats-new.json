@@ -1,5 +1,29 @@
 [
   {
+    "id": "ripeti",
+    "type": "new",
+    "it": "Accanto ad Annulla c'è la freccia Ripeti: rimette le modifiche che hai annullato, finché non ne fai una nuova.",
+    "en": "Next to Undo there is a Redo arrow: it brings back the changes you undid, until you make a new one."
+  },
+  {
+    "id": "ombra-schede",
+    "type": "improved",
+    "it": "Le schede di sequenze, blocchi e passi hanno un po' più di ombra e si distinguono meglio dallo sfondo.",
+    "en": "Cards for sequences, blocks and moves have a little more shadow and stand out better from the background."
+  },
+  {
+    "id": "elimina-dalla-sequenza",
+    "type": "new",
+    "it": "Con la × accanto al titolo elimini una frase, un Chorus o una sezione. Se ci sono dei passi serve un secondo tocco, e puoi sempre annullare.",
+    "en": "Use the × next to the title to delete a phrase, a Chorus or a section. If it contains moves you need a second tap, and you can always undo."
+  },
+  {
+    "id": "foglio-piu-netto",
+    "type": "improved",
+    "it": "Il riquadro \"Prossimo\" e le finestre hanno un bordo sottile e un'ombra un po' più marcata: si distinguono meglio da ciò che c'è sotto.",
+    "en": "The \"Next\" panel and the windows have a thin border and a slightly stronger shadow, so they stand out from what is behind them."
+  },
+  {
     "id": "aggiungi-in-fondo",
     "type": "new",
     "it": "In fondo alla sequenza ci sono i pulsanti per aggiungere un Chorus, una frase o una sezione, senza aprire Struttura. Per cambiare nome a una sezione tocca il suo titolo.",

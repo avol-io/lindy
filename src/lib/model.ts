@@ -212,7 +212,7 @@ const nomeFrase = (x: unknown): { nome?: string } => {
 /** Accetta solo un documento riconoscibile; lancia ErroreFormato se non lo è. */
 export function sanitize(doc: Ignoto): Doc {
   if (doc?.v === 1) doc = migrate(doc);
-  // Da v2 a v3 le frasi possono avere un nome: il resto non cambia.
+  // Da v2 a v3 le frasi possono avere un nome e un Chorus può essere incompleto.
   if (
     !doc ||
     ![2, 3].includes(doc.v) ||
@@ -265,10 +265,17 @@ export function sanitize(doc: Ignoto): Doc {
               return {
                 id: String(x.id),
                 tipo: x.tipo,
-                frasi: [
-                  ...frasi,
-                  ...newParte(x.tipo, String(x.id)).frasi.slice(frasi.length),
-                ],
+                // Dalla v3 un Chorus può avere meno frasi, se l'utente ne ha
+                // eliminata una. Prima erano sempre tutte: si completano.
+                frasi:
+                  doc.v === 3 && frasi.length
+                    ? frasi
+                    : [
+                        ...frasi,
+                        ...newParte(x.tipo, String(x.id)).frasi.slice(
+                          frasi.length,
+                        ),
+                      ],
               };
             }),
         })),

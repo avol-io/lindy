@@ -66,6 +66,11 @@ export type Finestra =
   | { tipo: 'passo'; id: string | null }
   | { tipo: 'anteprima'; file: Doc };
 
+/** Una sequenza o un blocco com'era. */
+interface Versione {
+  id: string;
+  prima: Sequenza | Blocco;
+}
 interface Stato {
   D: Doc;
   /** Ci sono modifiche non ancora su Drive. */
@@ -73,7 +78,9 @@ interface Stato {
   view: Vista;
   /** Ultima sequenza e ultimo blocco aperti. */
   cur: Record<Apribile, string | null>;
-  undo: { id: string; prima: Sequenza | Blocco }[];
+  undo: Versione[];
+  /** Versioni tolte con "Annulla", finché non si fa una modifica nuova. */
+  redo: Versione[];
   ui: Ui;
   dlg: Finestra | null;
   busy: boolean;
@@ -155,6 +162,7 @@ const iniziale = (): Stato => ({
   view: 'sequenze',
   cur: leggiAperti(),
   undo: [],
+  redo: [],
   ui: {
     sel: null,
     prima: false,
@@ -197,9 +205,10 @@ export interface Contesto {
   sel: string | null;
   dove: T.Punto | null;
   annullabile: boolean;
+  ripetibile: boolean;
 }
 function contesto(
-  s: Pick<Stato, 'D' | 'view' | 'cur' | 'ui' | 'undo'>,
+  s: Pick<Stato, 'D' | 'view' | 'cur' | 'ui' | 'undo' | 'redo'>,
   lingua: Lingua,
 ): Contesto | null {
   const o = aperto(s);
@@ -218,6 +227,7 @@ function contesto(
     sel,
     dove: T.punto(L, { ...s.ui, sel }),
     annullabile: s.undo.some((u) => u.id === o.id),
+    ripetibile: s.redo.some((u) => u.id === o.id),
   };
 }
 export function useContesto(): Contesto | null {
@@ -227,9 +237,10 @@ export function useContesto(): Contesto | null {
   const cur = useApp((s) => s.cur);
   const ui = useApp((s) => s.ui);
   const undo = useApp((s) => s.undo);
+  const redo = useApp((s) => s.redo);
   return useMemo(
-    () => contesto({ D, view, cur, ui, undo }, lingua),
-    [D, view, cur, ui, undo, lingua],
+    () => contesto({ D, view, cur, ui, undo, redo }, lingua),
+    [D, view, cur, ui, undo, redo, lingua],
   );
 }
 export function useDb(): Db {
@@ -282,7 +293,9 @@ function salva<K extends Tipo>(kind: K, o: Omit<Elementi[K], 'upd'>) {
   const nuova = lista.some((x) => x.id === o.id)
     ? lista.map((x) => (x.id === o.id ? n : x))
     : [...lista, n];
-  set({ D: { ...D, [kind]: nuova } });
+  // Dopo una modifica nuova non c'è più nulla da ripetere.
+  const redo = get().redo.filter((u) => u.id !== o.id);
+  set({ D: { ...D, [kind]: nuova }, redo });
   changed();
 }
 function remove(kind: Tipo, id: string) {
@@ -297,6 +310,21 @@ function remove(kind: Tipo, id: string) {
     },
   });
   changed();
+}
+
+/** Toglie l'ultima versione da una pila, la rimette e lascia l'attuale nell'altra. */
+function torna(da: 'undo' | 'redo', a: 'undo' | 'redo') {
+  const s = get();
+  const o = aperto(s);
+  const i = s[da].findLastIndex((u) => u.id === o?.id);
+  if (!o || i < 0) return;
+  const pile = {
+    [da]: s[da].filter((_, n) => n !== i),
+    [a]: [...s[a], { id: o.id, prima: o }].slice(-50),
+  };
+  nulla();
+  salva(s.view as Apribile, s[da][i].prima);
+  set(pile); // dopo: salva() svuota "Ripeti"
 }
 
 // Applica una modifica alla sequenza o al blocco aperto, annullabile.
@@ -409,16 +437,8 @@ export const trenino = {
       T.trascina(db, s, id, dove);
       nulla();
     }),
-  annulla() {
-    const { undo, view } = get();
-    const o = aperto(get());
-    const i = undo.findLastIndex((u) => u.id === o?.id);
-    if (i < 0) return;
-    const { prima } = undo[i];
-    set({ undo: undo.filter((_, n) => n !== i) });
-    nulla();
-    salva(view as Apribile, prima);
-  },
+  annulla: () => torna('undo', 'redo'),
+  ripeti: () => torna('redo', 'undo'),
 };
 
 // ---------- Struttura ----------
@@ -467,6 +487,14 @@ export const struttura = {
     });
     chiudi();
   },
+  /** Con i passi che contiene. Si recupera con "Annulla". */
+  elimina: (cosa: 'frase' | 'parte' | 'sezione', id: string) =>
+    change((s) => {
+      if (cosa === 'frase') return T.eliminaFrase(s, id);
+      if (cosa === 'sezione') s.sezioni = s.sezioni.filter((x) => x.id !== id);
+      else
+        for (const x of s.sezioni) x.parti = x.parti.filter((p) => p.id !== id);
+    }),
   spostaFrase: (id: string, dir: 1 | -1) =>
     change((s) => T.spostaFrase(s, id, dir)),
 };
@@ -577,6 +605,7 @@ export function unisciFile(voci: Voce[]) {
   );
   set({
     D: applica(D, voci, Date.now()),
+    redo: get().redo.filter((u) => !voci.some((v) => v.id === u.id)),
     undo: [...undo, ...prima.map((x) => ({ id: x.id, prima: x }))].slice(-50),
   });
   nulla();

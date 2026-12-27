@@ -17,8 +17,8 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 
 ## Come si usa
 
-- **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Con i pulsanti in fondo alla sequenza aggiungi Chorus, frasi e sezioni. Da **Struttura** riordini le sezioni ed elimini ciò che non serve.
-- Tocca il titolo di una frase o di una sezione per darle un nome. Le frecce accanto alla frase la scambiano con quella vicina, passi compresi.
+- **Nuova** crea una sequenza AABA (4 frasi da 32 tempi) o Blues (3 da 16). Con i pulsanti in fondo alla sequenza aggiungi Chorus, frasi e sezioni. Da **Struttura** riordini le sezioni.
+- Tocca il titolo di una frase o di una sezione per darle un nome. Le frecce accanto alla frase la scambiano con quella vicina, passi compresi. La × elimina una frase, un Chorus o una sezione.
 - I chip di **Prossimo** aggiungono in fondo. Tocca un buco per riempirlo, o un passo per inserire prima o dopo.
 - Tocca un passo per spostarlo con le frecce, cambiarne la durata solo lì o toglierlo. Per trascinarlo tienilo premuto.
 - A ogni passo puoi aggiungere un link YouTube: il video si apre nella scheda del passo, sotto la spiegazione. Serve la connessione.

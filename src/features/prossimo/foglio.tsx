@@ -227,6 +227,14 @@ export function Foglio({ c }: { c: Contesto }) {
         </Tasto>
         <Tasto
           className="icona"
+          aria-label={t('prossimo.ripeti')}
+          disabled={!c.ripetibile}
+          onClick={trenino.ripeti}
+        >
+          <Segno n="ripeti" />
+        </Tasto>
+        <Tasto
+          className="icona"
           aria-label={chiuso ? t('prossimo.mostra') : t('prossimo.nascondi')}
           aria-expanded={!chiuso}
           onClick={() => cambiaUi({ chiuso: !chiuso })}

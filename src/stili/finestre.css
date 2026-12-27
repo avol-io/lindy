@@ -1,6 +1,7 @@
 @layer components {
   dialog {
-    border: 0;
+    border: 1px solid var(--bordo-sopra);
+    box-shadow: var(--ombra-finestra);
     border-radius: 22px;
     background: var(--bg);
     color: var(--ink);
@@ -56,6 +57,7 @@
     height: 100dvh;
     max-width: none;
     max-height: none;
+    border: 0;
     border-radius: 0;
     padding: 18px max(18px, calc(50vw - 340px));
   }
@@ -130,6 +132,7 @@
     height: 100dvh;
     max-width: none;
     max-height: none;
+    border: 0;
     border-radius: 0;
     padding: 0;
   }

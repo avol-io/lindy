@@ -5,7 +5,9 @@
     z-index: 4;
     background: var(--card);
     border-radius: 20px 20px 0 0;
-    box-shadow: 0 -6px 24px #2a1b3d24;
+    border: 1px solid var(--bordo-sopra);
+    border-bottom: 0;
+    box-shadow: var(--ombra-foglio);
     padding: 6px 14px 8px;
     display: grid;
     gap: 4px;
@@ -16,6 +18,9 @@
   }
   .foglio .testa p {
     line-height: 1.2;
+  }
+  .foglio .testa {
+    gap: 5px;
   }
   .foglio .icona {
     min-height: 40px;

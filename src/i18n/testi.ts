@@ -1,5 +1,13 @@
 // Frasi composte che servono in più punti.
-import type { Avviso, Db, Passo, Posizione } from '../lib/model';
+import {
+  PARTI,
+  type Avviso,
+  type Db,
+  type Parte,
+  type Passo,
+  type Posizione,
+  type TipoParte,
+} from '../lib/model';
 import type { Vagone } from '../lib/timeline';
 import type { T } from './index';
 
@@ -49,6 +57,15 @@ export const nomeFrase = (t: T, f: Vagone) =>
   (f.parte.tipo === 'frase'
     ? t('sequenze.frase')
     : t('sequenze.fraseN', { n: f.fi + 1 }));
+
+/** "AABA" o "Blues"; le sole lettere rimaste se una frase è stata eliminata. */
+export function formaParte(t: T, p: Parte): string {
+  const tipo = p.tipo as TipoParte;
+  const { frasi } = PARTI[tipo];
+  return tipo === 'aaba' && p.frasi.length < frasi.length
+    ? frasi.slice(0, p.frasi.length).join('')
+    : t(`parti.breve.${tipo}`);
+}
 
 export function statoFrase(t: T, f: Vagone): string {
   const testo = {

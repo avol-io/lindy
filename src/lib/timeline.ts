@@ -351,6 +351,17 @@ export function spostaFrase(seq: Treno, fid: string, dir: 1 | -1): boolean {
   return true;
 }
 
+/**
+ * Elimina la frase con i suoi passi. Quelle dopo prendono il suo posto: nel
+ * Chorus manca quindi l'ultima lettera. Una parte senza frasi sparisce.
+ */
+export function eliminaFrase(seq: Treno, fid: string) {
+  for (const s of seq.sezioni) {
+    for (const p of s.parti) p.frasi = p.frasi.filter((f) => f.id !== fid);
+    s.parti = s.parti.filter((p) => p.frasi.length);
+  }
+}
+
 // Trascinamento su un buco o tra due passi.
 export function trascina(db: Db, seq: Treno, id: string, dove: Punto) {
   const trovato = trova(seq, id);
