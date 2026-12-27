@@ -26,6 +26,7 @@ export const it = {
     sequenze: 'Sequenze',
     blocchi: 'Blocchi',
     passi: 'Passi',
+    installa: 'Installa',
   },
   parti: {
     aaba: 'Chorus AABA',
@@ -260,6 +261,32 @@ export const it = {
     temaChiaro: 'Chiaro',
     temaScuro: 'Scuro',
     novita: 'Novità e aggiornamenti',
+  },
+  installa: {
+    titolo: 'Installa l’app',
+    perche:
+      'Si apre dalla sua icona, senza la barra del browser, e funziona anche senza rete.',
+    subito: 'Installa su questo dispositivo',
+    dispositivo: 'Dispositivo',
+    iphone: 'iPhone',
+    android: 'Android',
+    computer: 'Computer',
+    iphone1:
+      'In Safari tocca Condividi, il quadrato con la freccia. Se non lo vedi, tocca prima i tre puntini.',
+    iphone2:
+      'Scorri l’elenco e tocca “Aggiungi alla schermata Home”. Se non c’è, cerca tra le altre voci.',
+    iphone3: 'Tocca “Aggiungi”: l’icona compare tra le tue app.',
+    iphoneNota:
+      'Vale anche per iPad. L’app installata non vede i dati salvati in Safari: per ritrovarli collega Drive prima in Safari e poi nell’app, oppure usa Condividi e Carica file nelle Impostazioni.',
+    android1: 'In Chrome tocca i tre puntini in alto a destra.',
+    android2: 'Tocca “Aggiungi a schermata Home” o “Installa app”.',
+    android3: 'Conferma con “Installa”: l’icona compare tra le tue app.',
+    androidNota: 'Con altri browser la voce è nel menu, con un nome simile.',
+    computer1:
+      'In Chrome o Edge premi l’icona di installazione a destra nella barra dell’indirizzo. Se non c’è, cerca “Installa” nel menu del browser.',
+    computer2: 'Conferma con “Installa”: l’app si apre in una sua finestra.',
+    computerNota:
+      'Con Safari su Mac: menu File › Aggiungi al Dock. L’app installata così non vede i dati salvati in Safari: usa Drive, oppure Condividi e Carica file.',
   },
   scambio: {
     dati: 'I tuoi dati',

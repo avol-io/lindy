@@ -25,7 +25,7 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
 - Da **⚙** scegli lingua (italiano o inglese) e tema (chiaro o scuro), e trovi le **Novità** e la versione in uso.
 - Da **⚙ › Condividi** scarichi un file con tutti i tuoi passi, blocchi e sequenze. Con **⚙ › Carica file** ne unisci uno: prima vedi che cosa si aggiunge e che cosa sostituisce i tuoi, e scegli elemento per elemento. Un file non elimina mai nulla.
-- Per installarla sul telefono apri il menu del browser e scegli "Aggiungi a schermata Home". Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
+- Per installarla tocca **Installa** nel menu in basso: spiega come fare su iPhone, Android e computer. Il pulsante sparisce nell'app installata. Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 
 ## Collegare Google Drive
 

@@ -73,3 +73,20 @@ export function Scarpa() {
     </Simbolo>
   );
 }
+
+/** Installa: un telefono con la freccia che porta dentro l'app. */
+export function Telefono() {
+  return (
+    <Simbolo>
+      <rect x="5" y="1.5" width="14" height="21" rx="3.5" opacity=".3" />
+      <path
+        d="M12 5.5V14M8.300 10.500L12 14.200L15.700 10.500M9.500 18.800H14.500"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Simbolo>
+  );
+}

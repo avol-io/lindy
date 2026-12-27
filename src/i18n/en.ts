@@ -27,6 +27,7 @@ export const en: Dizionario = {
     sequenze: 'Sequences',
     blocchi: 'Blocks',
     passi: 'Moves',
+    installa: 'Install',
   },
   parti: {
     aaba: 'AABA Chorus',
@@ -260,6 +261,33 @@ export const en: Dizionario = {
     temaChiaro: 'Light',
     temaScuro: 'Dark',
     novita: "What's new and updates",
+  },
+  installa: {
+    titolo: 'Install the app',
+    perche:
+      'It opens from its own icon, without the browser bar, and works offline too.',
+    subito: 'Install on this device',
+    dispositivo: 'Device',
+    iphone: 'iPhone',
+    android: 'Android',
+    computer: 'Computer',
+    iphone1:
+      'In Safari tap Share, the square with the arrow. If you can’t see it, tap the three dots first.',
+    iphone2:
+      'Scroll the list and tap “Add to Home Screen”. If it is missing, look among the other options.',
+    iphone3: 'Tap “Add”: the icon appears among your apps.',
+    iphoneNota:
+      'This works on iPad too. The installed app can’t see the data saved in Safari: to get it back, connect Drive first in Safari and then in the app, or use Share and Load file in Settings.',
+    android1: 'In Chrome tap the three dots at the top right.',
+    android2: 'Tap “Add to Home screen” or “Install app”.',
+    android3: 'Confirm with “Install”: the icon appears among your apps.',
+    androidNota:
+      'In other browsers the option is in the menu, with a similar name.',
+    computer1:
+      'In Chrome or Edge click the install icon on the right of the address bar. If it is missing, look for “Install” in the browser menu.',
+    computer2: 'Confirm with “Install”: the app opens in its own window.',
+    computerNota:
+      'With Safari on Mac: File menu › Add to Dock. An app installed this way can’t see the data saved in Safari: use Drive, or Share and Load file.',
   },
   scambio: {
     dati: 'Your data',

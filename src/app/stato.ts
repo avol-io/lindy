@@ -60,7 +60,8 @@ export interface Ui {
   video: string | null;
 }
 export type Finestra =
-  | { tipo: 'nuova' | 'struttura' | 'ripasso' | 'categorie' | 'impostazioni' }
+  | { tipo: 'nuova' | 'struttura' | 'ripasso' | 'categorie' }
+  | { tipo: 'impostazioni' | 'installa' }
   | { tipo: 'dettagli'; seleziona?: boolean }
   | { tipo: 'nome'; cosa: 'frase' | 'sezione'; id: string }
   | { tipo: 'passo'; id: string | null }

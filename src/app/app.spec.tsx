@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { VersionNotes } from '../features/novita/novita';
 import i18n from '../i18n';
 import { segnala, useNonSalvato } from '../lib/non-salvato';
+import { useInstallazione } from '../lib/pwa/installazione';
 import * as update from '../lib/pwa/update';
 import { App } from './app';
 import { ripartiDaCapo, useApp } from './stato';
@@ -346,5 +347,40 @@ describe('frasi e sezioni nella sequenza', () => {
     expect(frasi()).toHaveLength(n + 1);
     await premi('Frase sciolta');
     expect(ripeti()).toBeDisabled();
+  });
+});
+
+describe('Installa', () => {
+  afterEach(() =>
+    act(() =>
+      useInstallazione.setState({ installata: false, invito: undefined }),
+    ),
+  );
+
+  it('spiega come fare su ogni dispositivo', async () => {
+    render(<App />);
+    await premi('Installa');
+    const finestra = within(
+      screen.getByRole('dialog', { name: 'Installa l’app' }),
+    );
+    // jsdom non è un telefono.
+    expect(finestra.getByRole('button', { name: 'Computer' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(finestra.getAllByRole('listitem')).toHaveLength(2);
+    await premi('iPhone');
+    expect(finestra.getAllByRole('listitem')).toHaveLength(3);
+    expect(finestra.getByText(/In Safari tocca Condividi/)).toBeVisible();
+    expect(useNonSalvato.getState().motivi).toEqual([]);
+  });
+
+  it('sparisce dal menu quando l’app è installata', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Installa' })).toBeVisible();
+    act(() => useInstallazione.setState({ installata: true }));
+    expect(
+      screen.queryByRole('button', { name: 'Installa' }),
+    ).not.toBeInTheDocument();
   });
 });

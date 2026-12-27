@@ -4,10 +4,13 @@ import { Tasto } from './app/ui/tasto';
 import i18n from './i18n';
 import { caricaBase } from './lib/base';
 import './lib/preferenze';
+import { osservaInstallazione } from './lib/pwa/installazione';
 import { registerServiceWorker } from './lib/pwa/register';
 import './stili/index.css';
 
 const radice = createRoot(document.getElementById('root')!);
+
+osservaInstallazione();
 
 async function parti() {
   await caricaBase();

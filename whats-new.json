@@ -1,5 +1,11 @@
 [
   {
+    "id": "guida-installa",
+    "type": "new",
+    "it": "Nel menu in basso c'è Installa: spiega con le figure come mettere l'app su iPhone, Android e computer. Sparisce quando usi l'app installata.",
+    "en": "The bottom menu has Install: it shows with pictures how to add the app on iPhone, Android and computer. It goes away when you use the installed app."
+  },
+  {
     "id": "ripeti",
     "type": "new",
     "it": "Accanto ad Annulla c'è la freccia Ripeti: rimette le modifiche che hai annullato, finché non ne fai una nuova.",

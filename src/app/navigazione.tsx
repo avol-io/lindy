@@ -1,6 +1,7 @@
 import { useTesti } from '../i18n';
-import { useApp, vai } from './stato';
-import { Disco, Impronte, Scarpa } from './ui/simboli';
+import { useInstallazione } from '../lib/pwa/installazione';
+import { apri, useApp, vai } from './stato';
+import { Disco, Impronte, Scarpa, Telefono } from './ui/simboli';
 import { Tasto } from './ui/tasto';
 
 const VOCI = [
@@ -12,6 +13,7 @@ const VOCI = [
 export function Navigazione() {
   const { t } = useTesti();
   const view = useApp((s) => s.view);
+  const installata = useInstallazione((s) => s.installata);
   return (
     <nav aria-label={t('nav.sezioni')}>
       {VOCI.map(([v, Icona]) => (
@@ -24,6 +26,16 @@ export function Navigazione() {
           {t(`nav.${v}`)}
         </Tasto>
       ))}
+      {!installata && (
+        <Tasto
+          id="installaBtn"
+          aria-haspopup="dialog"
+          onClick={() => apri({ tipo: 'installa' })}
+        >
+          <Telefono />
+          {t('nav.installa')}
+        </Tasto>
+      )}
     </nav>
   );
 }

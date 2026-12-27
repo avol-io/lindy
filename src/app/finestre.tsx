@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { GuidaInstallazione } from '../features/installazione/guida';
 import { GestioneCategorie } from '../features/passi/gestione-categorie';
 import { SchedaPasso } from '../features/passi/scheda-passo';
 import { Ripasso } from '../features/ripasso/ripasso';
@@ -27,6 +28,7 @@ export function Finestre() {
     passo: () => <SchedaPasso id={dlg.tipo === 'passo' ? dlg.id : null} />,
     categorie: () => <GestioneCategorie />,
     impostazioni: () => <Impostazioni />,
+    installa: () => <GuidaInstallazione />,
     anteprima: () => dlg.tipo === 'anteprima' && <Anteprima file={dlg.file} />,
   };
   return (

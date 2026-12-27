@@ -140,3 +140,70 @@
     display: flex;
   }
 }
+
+/* guida all'installazione */
+@layer components {
+  .dispositivi {
+    display: flex;
+    gap: 8px;
+  }
+  .dispositivi button {
+    flex: 1 0 auto;
+    padding-inline: 6px;
+  }
+  .dispositivi [aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--su-ink);
+  }
+  .passaggi {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .passaggi li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .figura {
+    flex: none;
+    width: 112px;
+    height: 84px;
+    border-radius: 12px;
+    background: var(--tenue);
+    fill: var(--card);
+    stroke: var(--soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .figura image {
+    clip-path: inset(0 round 6px);
+  }
+  @media (max-width: 350px) {
+    .figura {
+      width: 84px;
+      height: 63px;
+    }
+  }
+  .fig-riga {
+    stroke: var(--tacca);
+    stroke-width: 4;
+  }
+  .fig-app {
+    fill: var(--tacca);
+    stroke: none;
+  }
+  .fig-punto {
+    fill: var(--main2);
+    stroke: none;
+  }
+  .fig-segno {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3;
+  }
+}
