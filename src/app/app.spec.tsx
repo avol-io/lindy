@@ -99,6 +99,14 @@ describe('novità e aggiornamenti', () => {
     expect(screen.getByText(/^Ultima sincronizzazione: /)).toBeInTheDocument();
   });
 
+  it('da Impostazioni si apre la privacy nella lingua in uso', async () => {
+    render(<App />);
+    await premi('Impostazioni');
+    expect(
+      screen.getByRole('link', { name: 'Informativa sulla privacy' }),
+    ).toHaveAttribute('href', expect.stringMatching(/privacy\.html#it$/));
+  });
+
   it('da Impostazioni si arriva alla pagina Novità', async () => {
     render(<App />);
     await premi('Impostazioni');

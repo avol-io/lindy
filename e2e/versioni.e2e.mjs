@@ -102,6 +102,22 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       expect(p.errori).toEqual([]);
     });
 
+    test('la privacy si legge da sola e senza rete', async ({
+      context,
+      sito,
+    }) => {
+      const url = `${sito.url}/${canale}/privacy.html`;
+      const p = await context.newPage();
+      await p.goto(url);
+      const titolo = p.getByRole('heading', { name: 'Informativa sulla' });
+      await expect(titolo).toBeVisible();
+      await expect(p.locator('#root')).toHaveCount(0);
+      await apri(context, `${sito.url}/${canale}/`);
+      await context.setOffline(true);
+      await p.reload();
+      await expect(titolo).toBeVisible();
+    });
+
     test('se la base non si carica si può riprovare', async ({
       context,
       sito,

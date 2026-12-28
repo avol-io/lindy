@@ -14,7 +14,7 @@ import { Tasto } from './ui/tasto';
 
 /** Le scelte si applicano subito: non c'è nulla da confermare. */
 export function Impostazioni() {
-  const { t } = useTesti();
+  const { t, lingua: linguaInUso } = useTesti();
   const { lingua, tema } = usePreferenze();
   return (
     <div>
@@ -56,6 +56,15 @@ export function Impostazioni() {
       >
         {t('impostazioni.novita')}
       </Tasto>
+      {/* In un'altra scheda, così non si perde la cronologia di "Annulla". */}
+      <a
+        href={`${import.meta.env.BASE_URL}privacy.html#${linguaInUso}`}
+        target="_blank"
+        rel="noreferrer"
+        className="block py-3 text-center"
+      >
+        {t('impostazioni.privacy')}
+      </a>
     </div>
   );
 }

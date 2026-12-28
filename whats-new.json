@@ -1,5 +1,11 @@
 [
   {
+    "id": "informativa-privacy",
+    "type": "new",
+    "it": "Nelle Impostazioni trovi l'Informativa sulla privacy: spiega dove stanno i tuoi dati e come eliminarli.",
+    "en": "Settings now has the Privacy policy: it explains where your data is kept and how to delete it."
+  },
+  {
     "id": "nuovi-passi-di-base",
     "type": "new",
     "it": "I passi di partenza sono più numerosi e spiegati meglio: tra i nuovi Tuck Turn, Duck Walk, Box Step e Stomp, con le categorie Jazz step e Segnaposto. Alcuni passi già presenti cambiano nome o durata: controlla le sequenze che li usano. Le versioni che hai modificato restano le tue.",

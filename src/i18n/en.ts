@@ -279,6 +279,7 @@ export const en: Dizionario = {
     temaChiaro: 'Light',
     temaScuro: 'Dark',
     novita: "What's new and updates",
+    privacy: 'Privacy policy',
   },
   installa: {
     titolo: 'Install the app',

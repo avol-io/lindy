@@ -72,7 +72,7 @@ function fileDiVersione(info: BuildInfo, base: string): Plugin[] {
   ];
 }
 
-/** Titolo, icone e chiavi del canale in index.html. */
+/** Titolo, icone e chiavi del canale in index.html e privacy.html. */
 function identita(canale: DatiCanale, beta: boolean): Plugin {
   return {
     name: 'lindy:identita',
@@ -117,7 +117,12 @@ export default defineConfig(({ command, mode, isPreview }) => {
     // Google accetta l'accesso solo da http://localhost:5173.
     server: { port: 5173, strictPort: true },
     preview: { port: 5173, strictPort: true },
-    build: { outDir, emptyOutDir: true },
+    build: {
+      outDir,
+      emptyOutDir: true,
+      // privacy.html è una pagina a sé: si legge anche senza caricare l'app.
+      rollupOptions: { input: ['index.html', 'privacy.html'] },
+    },
     plugins: [
       react(),
       tailwindcss(),

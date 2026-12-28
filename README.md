@@ -38,6 +38,7 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 4. Crea un client di tipo **Applicazione web**. In **Origini JavaScript autorizzate** metti `http://localhost`, `http://localhost:5173` e `https://www.avol.io` (senza percorso).
 5. Copia il **Client ID** in `src/lib/drive/google.ts`. Non è un segreto. Il _client secret_ invece non serve e non va messo nel progetto.
 6. In modalità "Test" aggiungi il tuo indirizzo tra gli utenti di prova. L'autorizzazione scade dopo 7 giorni; per evitarlo usa **Pubblica app**.
+7. Per pubblicarla, in **Branding** servono anche la home page, `https://www.avol.io/lindy/`, e le norme sulla privacy, `https://www.avol.io/lindy/privacy.html`.
 
 ## Dove stanno i dati
 

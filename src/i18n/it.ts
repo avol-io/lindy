@@ -279,6 +279,7 @@ export const it = {
     temaChiaro: 'Chiaro',
     temaScuro: 'Scuro',
     novita: 'Novità e aggiornamenti',
+    privacy: 'Informativa sulla privacy',
   },
   installa: {
     titolo: 'Installa l’app',
