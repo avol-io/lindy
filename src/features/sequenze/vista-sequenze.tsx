@@ -8,6 +8,7 @@ import type { Sequenza } from '../../lib/model';
 import { minuti } from '../../lib/util';
 import { Foglio } from '../prossimo/foglio';
 import { Recap } from '../recap/recap';
+import { TastoCondividi } from '../scambio/tasto-condividi';
 import { Aggiungi } from './aggiungi';
 import { Scegli } from './scegli';
 import { Treno } from './treno';
@@ -63,6 +64,7 @@ export function VistaSequenze({ o, c }: { o: Sequenza; c: Contesto }) {
           <Segno n="ripasso" />
           {t('sequenze.ripasso')}
         </Tasto>
+        <TastoCondividi className="mini" kind="sequenze" id={o.id} />
       </div>
       <div className="treno">
         <Treno seq={o} c={c} />

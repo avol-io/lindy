@@ -313,19 +313,77 @@ export const en: Dizionario = {
     condividi: 'Share',
     carica: 'Load file',
     aiuto:
-      'Share downloads a file with your moves, blocks and sequences. Load file shows you what changes before merging it with yours.',
+      'Share creates a file with the moves, blocks and sequences you choose. Load file shows you what changes before merging it with yours.',
     errore: 'This file is not from Lindy Hop Sequences or cannot be read.',
     titolo: 'Merge a file',
     riepilogo:
       'New: {{nuovi}} · Different from yours: {{diversi}} · Already the same: {{uguali}}',
     tuttoUguale: 'You already have everything in this file.',
     nuovi: 'To add',
-    diversi: 'Replace yours',
-    sovrascrivi: 'Overwrite all',
+    diversi: 'Conflicts with yours',
+    aiutoScelte:
+      'If you duplicate, the one in the file is added under another name and yours does not change.',
+    perTutti: 'For all conflicts',
+    casoPerCaso: 'Case by case',
+    scelte: {
+      mio: 'Keep mine',
+      file: 'Replace',
+      duplica: 'Duplicate',
+    },
+    stessoNome: 'It has the same name as one of yours.',
+    altraVersione: 'It is another version of the same item.',
+    nelFile: 'In the file',
+    ilTuo: 'Yours',
     serveA: 'needed by {{nome}}',
     orDetto: 'yours is called {{nome}}',
     unisci: 'Merge ({{n}})',
     annulla: 'Cancel',
+  },
+  autori: {
+    titolo: 'Author',
+    tu: 'You',
+    senzaNome: 'No name',
+    ignoto: 'Unknown',
+    tutti: 'Show all authors',
+  },
+  condividi: {
+    titolo: 'Share',
+    aiuto:
+      'Choose what goes in the file. Whatever a sequence or block needs is added automatically.',
+    tutto: 'Everything',
+    include: 'Also includes: {{nomi}}',
+    nick: 'Your nickname (optional)',
+    tuoNick: 'Your nickname',
+    aiutoNick:
+      'Whoever receives the file sees it as the author of what you created or edited.',
+    scarica: 'Download file',
+    invia: 'Send to the developer',
+    primaSalva: 'Save your changes first.',
+  },
+  invia: {
+    titolo: 'Send to the developer',
+    intro:
+      'Suggest these items for the app. A file is created in your Google Drive and shared read-only with the developer, who also receives your nickname and email. Song details and notes in sequences are included.',
+    accountGoogle: 'Google account',
+    serveGoogle:
+      'You need a Google account to send. Once connected, the app also saves your data to your Drive.',
+    account: 'Check the Google account and send again.',
+    nick: 'Your nickname',
+    messaggio: 'Message (optional)',
+    altrui:
+      'These contain other people’s work: {{nomi}}. Send them only if you have their permission.',
+    consensi: 'Consent',
+    liberatoria:
+      'The texts are mine, or I have permission from whoever wrote them. I release them under the Creative Commons Attribution 4.0 licence (CC BY 4.0): anyone may use, edit, translate and distribute them, including in this app, crediting my nickname. The licence cannot be revoked.',
+    privacy:
+      'I have read the privacy policy and agree to send the developer my nickname, my email and the contents of the file.',
+    eta: 'I am at least 14 years old.',
+    leggiLicenza: 'Read the CC BY 4.0 licence',
+    invia: 'Send',
+    inCorso: 'Sending…',
+    fatto: 'Sent',
+    grazie:
+      'Thank you! Google notifies the developer. The file stays in your Drive: if you delete it, the developer can no longer open it.',
   },
   avvio: {
     errore: 'The app could not load. Check your connection.',

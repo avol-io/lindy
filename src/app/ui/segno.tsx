@@ -21,6 +21,13 @@ const SEGNI = {
   mostra: <path d="M5.5 15l6.5-6.5 6.5 6.5" />,
   nascondi: <path d="M5.5 9l6.5 6.500L18.5 9" />,
   apri: <path d="M9 5.500l6.5 6.500L9 18.5" />,
+  puntini: (
+    <>
+      <circle cx="5" cy="12" r="1" fill="currentColor" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+      <circle cx="19" cy="12" r="1" fill="currentColor" />
+    </>
+  ),
   segue: <path d="M5 4v6a5 5 0 0 0 5 5h9M14 10l5 5-5 5" />,
   completa: <path d="M4.5 12.500l5 5L19.5 7" />,
   ripasso: <path d="M7 5v14l11.5-7z" fill="currentColor" />,

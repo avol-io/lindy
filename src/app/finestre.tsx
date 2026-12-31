@@ -5,6 +5,8 @@ import { SchedaPasso } from '../features/passi/scheda-passo';
 import { Nota } from '../features/prossimo/nota';
 import { Ripasso } from '../features/ripasso/ripasso';
 import { Anteprima } from '../features/scambio/anteprima';
+import { Condividi } from '../features/scambio/condividi';
+import { Invia } from '../features/scambio/invia';
 import { Dettagli } from '../features/sequenze/dettagli';
 import { Nome } from '../features/sequenze/nome';
 import { NuovaSequenza } from '../features/sequenze/nuova-sequenza';
@@ -32,6 +34,9 @@ export function Finestre() {
     impostazioni: () => <Impostazioni />,
     installa: () => <GuidaInstallazione />,
     anteprima: () => dlg.tipo === 'anteprima' && <Anteprima file={dlg.file} />,
+    condividi: () =>
+      dlg.tipo === 'condividi' && <Condividi iniziali={dlg.scelti} />,
+    invia: () => dlg.tipo === 'invia' && <Invia scelti={dlg.scelti} />,
   };
   return (
     <Finestra

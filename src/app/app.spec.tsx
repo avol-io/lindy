@@ -231,7 +231,7 @@ describe('Carica file', () => {
   it('mostra che cosa cambia e unisce solo ciò che è scelto', async () => {
     await carica(file());
     await screen.findByRole('dialog', { name: 'Unisci un file' });
-    expect(useNonSalvato.getState().motivi).toEqual(['caricamento']);
+    expect(useNonSalvato.getState().motivi).toContain('caricamento');
     expect(
       screen.getByText('Nuovi: 2 · Diversi dai tuoi: 1 · Già uguali: 2'),
     ).toBeVisible();
@@ -249,10 +249,34 @@ describe('Carica file', () => {
   it('si può non sovrascrivere, o annullare tutto', async () => {
     const prima = useApp.getState().D;
     await carica(file());
-    await userEvent.click(await screen.findByLabelText('Sovrascrivi tutti'));
+    await userEvent.selectOptions(
+      await screen.findByLabelText('Dal file'),
+      'Tieni il mio',
+    );
     expect(screen.getByRole('button', { name: 'Unisci (2)' })).toBeEnabled();
     await premi('Annulla');
     expect(useApp.getState().D).toBe(prima);
+  });
+
+  it('dopo una sostituzione per nome Annulla riporta tutto, senza passi mancanti', async () => {
+    const f = structuredClone(useApp.getState().D);
+    const p = { cat: 'base', durata: 8, da: '', a: '', desc: '', upd: 1 };
+    type P = (typeof f.passi)[0];
+    act(() => passi.salva({ ...p, id: 'P50', nome: 'Swing' } as P));
+    act(() => trenino.aggiungi('P50'));
+    act(() => trenino.aggiungi('P50'));
+    f.passi.push({ ...p, id: 'P60', nome: 'Swing', durata: 12 } as P);
+    f.sequenze = [];
+    await carica(JSON.stringify(f));
+    const scelta = await screen.findByLabelText('Swing');
+    expect(scelta).toHaveValue('duplica');
+    await userEvent.selectOptions(scelta, 'Sostituisci');
+    await premi('Unisci (1)');
+    const usati = () =>
+      JSON.stringify(useApp.getState().D.sequenze[0]).match(/P[56]0/g);
+    expect(usati()).toEqual(['P60', 'P60']);
+    await premi('Annulla ultima modifica');
+    expect(usati()).toEqual(['P60']);
   });
 
   it('rifiuta un file che non è dell’app', async () => {
@@ -505,5 +529,126 @@ describe('Installa', () => {
     expect(
       screen.queryByRole('button', { name: 'Installa' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Condividi e autori', () => {
+  const autori = () =>
+    useApp
+      .getState()
+      .D.sequenze.at(-1)!
+      .autori?.map((a) => a.cod);
+  /** Nella finestra: la pagina sotto ha un pulsante uguale. */
+  const condividi = () =>
+    userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Condividi',
+      }),
+    );
+  const io = () => useApp.getState().D.io!.cod;
+
+  it('la catena segue modifiche, Annulla e copia', () => {
+    act(() => trenino.aggiungi('P1'));
+    expect(autori()).toEqual(['lindy', io()]);
+    act(() => trenino.aggiungi('P1'));
+    expect(autori()).toEqual(['lindy', io()]);
+    act(() => elementi.duplica());
+    expect(useApp.getState().D.sequenze).toHaveLength(2);
+    expect(autori()).toEqual(['lindy', io()]);
+  });
+
+  it('i puntini mostrano tutta la catena', async () => {
+    act(() => {
+      const { D } = useApp.getState();
+      const chi = (nick: string) => ({ cod: nick, nick, quando: 1e12 });
+      const s = { ...D.sequenze[0], autori: ['Anna', 'Ugo', 'Marco'].map(chi) };
+      useApp.setState({ D: { ...D, sequenze: [s] } });
+    });
+    render(<App />);
+    await premi('Dettagli');
+    expect(screen.getByText('Anna')).toBeVisible();
+    expect(screen.getByText('Marco')).toBeVisible();
+    expect(screen.queryByText(/Ugo/)).not.toBeInTheDocument();
+    await premi('Mostra tutti gli autori');
+    expect(screen.getByText(/^Ugo, /)).toBeVisible();
+  });
+
+  it('un passo si scarica con la sua categoria e il nick, che si ricorda', async () => {
+    let blob: Blob | undefined;
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, {
+        createObjectURL: (b: Blob) => ((blob = b), 'blob:x'),
+        revokeObjectURL: () => undefined,
+      }),
+    );
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    render(<App />);
+    act(() => useApp.setState({ dlg: { tipo: 'passo', id: 'P1' } }));
+    await condividi();
+    // Senza un indirizzo configurato l'invio non c'è.
+    expect(
+      screen.queryByRole('button', { name: 'Invia allo sviluppatore' }),
+    ).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Il tuo nick/), 'Anna');
+    await premi('Scarica file');
+    expect(click).toHaveBeenCalled();
+    const f = JSON.parse(await blob!.text());
+    expect([f.passi.length, f.categorie.length, f.sequenze.length]).toEqual([
+      1, 1, 0,
+    ]);
+    expect(JSON.stringify(f)).not.toContain('"io"');
+    expect(useApp.getState().D.io!.nick).toBe('Anna');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('con campi non salvati chiede prima di salvare', async () => {
+    render(<App />);
+    act(() => useApp.setState({ dlg: { tipo: 'passo', id: 'P1' } }));
+    await userEvent.type(screen.getByLabelText('Nome'), '!');
+    await condividi();
+    expect(screen.getByText('Prima salva le modifiche.')).toBeVisible();
+    expect(useApp.getState().dlg!.tipo).toBe('passo');
+  });
+});
+
+describe('Invia allo sviluppatore', () => {
+  it('parte solo con nick e tutti i consensi', async () => {
+    const google = await import('../lib/drive/google');
+    vi.spyOn(google, 'connected').mockReturnValue(true);
+    vi.spyOn(google, 'emailAccount').mockResolvedValue('anna@example.com');
+    const crea = vi.spyOn(google, 'creaECondividi').mockResolvedValue();
+    render(<App />);
+    act(() =>
+      useApp.setState({
+        collegato: true,
+        dlg: { tipo: 'invia', scelti: ['passi:P1'] },
+      }),
+    );
+    await screen.findByText('anna@example.com');
+    const caselle = screen.getAllByRole('checkbox');
+    expect(caselle).toHaveLength(3);
+    for (const c of caselle) expect(c).not.toBeChecked();
+    await premi('Invia');
+    await userEvent.type(screen.getByLabelText('Il tuo nick'), 'Anna');
+    for (const c of caselle) {
+      await premi('Invia');
+      expect(crea).not.toHaveBeenCalled();
+      await userEvent.click(c);
+    }
+    await premi('Invia');
+    await screen.findByRole('dialog', { name: 'Inviato' });
+    const [, dati] = crea.mock.calls[0] as unknown as [
+      string,
+      { passi: unknown[]; invio: { email: string; consensi: object } },
+    ];
+    expect(dati.passi).toHaveLength(1);
+    expect(dati.invio).toMatchObject({
+      email: 'anna@example.com',
+      nick: 'Anna',
+      consensi: { testi: expect.arrayContaining(['Ho almeno 14 anni.']) },
+    });
   });
 });

@@ -7,6 +7,7 @@ import {
   useDb,
   usoDi,
 } from '../../app/stato';
+import { Autori } from '../../app/ui/autori';
 import { Campo, invio } from '../../app/ui/campo';
 import { Elimina } from '../../app/ui/elimina';
 import { TitoloFinestra } from '../../app/ui/finestra';
@@ -14,6 +15,7 @@ import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
 import { posizione } from '../../i18n/testi';
 import {
+  autoriDi,
   isDefault,
   newId,
   type Arrivo,
@@ -21,6 +23,7 @@ import {
   type Passo,
 } from '../../lib/model';
 import { youtube } from '../../lib/util';
+import { TastoCondividi } from '../scambio/tasto-condividi';
 
 const PARTENZE: Partenza[] = ['', 'aperta', 'chiusa', 'ovunque'];
 const ARRIVI: Arrivo[] = ['', 'aperta', 'chiusa', 'come partenza'];
@@ -32,7 +35,8 @@ export function SchedaPasso({ id }: { id: string | null }) {
   const def = isDefault(id);
   const modificato = useApp((x) => def && x.D.passi.some((z) => z.id === id));
   const [msg, setMsg] = useState('');
-  const s: Omit<Passo, 'upd' | 'id'> = db.passi.find((x) => x.id === id) ?? {
+  const esistente = db.passi.find((x) => x.id === id);
+  const s: Omit<Passo, 'upd' | 'id'> = esistente ?? {
     nome: '',
     cat: filtro || 'base',
     durata: '',
@@ -145,8 +149,10 @@ export function SchedaPasso({ id }: { id: string | null }) {
         maxLength={300}
         placeholder="https://youtu.be/…"
       />
+      {esistente && <Autori autori={autoriDi(db, 'passi', esistente)} />}
       <button className="main">{t('passo.salva')}</button>
       <div className="row">
+        {esistente && <TastoCondividi kind="passi" id={esistente.id} />}
         {id && modificato && (
           <Tasto onClick={() => passi.togli(id)}>{t('passo.ripristina')}</Tasto>
         )}

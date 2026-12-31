@@ -1,33 +1,22 @@
 import { useRef, useState } from 'react';
-import { apri, useApp } from '../../app/stato';
+import { apri, impostaNick, useApp } from '../../app/stato';
+import { CampoDiretto } from '../../app/ui/campo';
 import { Tasto } from '../../app/ui/tasto';
 import { useTesti } from '../../i18n';
-import { CANALE } from '../../lib/build-info';
-import { sanitize, type Doc } from '../../lib/model';
-import { esporta } from '../../lib/scambio';
+import { MAX_NICK } from '../../lib/model';
+import { leggiFile } from '../../lib/scambio';
 
-function scarica(doc: Doc) {
-  const oggi = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-GG
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(doc, null, 1)], { type: 'application/json' }),
-  );
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${CANALE.nomeBreve} - ${oggi}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-/** Condividi e Carica file, nelle Impostazioni. */
+/** Nick, Condividi e Carica file, nelle Impostazioni. */
 export function DatiSuFile() {
-  const { t, lingua } = useTesti();
+  const { t } = useTesti();
+  const io = useApp((s) => s.D.io);
   const campo = useRef<HTMLInputElement>(null);
   const [errore, setErrore] = useState(false);
 
   async function carica(f: File) {
     setErrore(false);
     try {
-      apri({ tipo: 'anteprima', file: sanitize(JSON.parse(await f.text())) });
+      apri({ tipo: 'anteprima', file: leggiFile(await f.text()) });
     } catch {
       setErrore(true);
     }
@@ -36,8 +25,20 @@ export function DatiSuFile() {
   return (
     <fieldset>
       <legend>{t('scambio.dati')}</legend>
+      {/* Si chiede alla prima esportazione: qui si cambia. */}
+      {io?.nick && (
+        <label>
+          {t('condividi.tuoNick')}
+          <CampoDiretto
+            val={io.nick}
+            maxLength={MAX_NICK}
+            autoComplete="off"
+            onSalva={impostaNick}
+          />
+        </label>
+      )}
       <div className="two">
-        <Tasto onClick={() => scarica(esporta(useApp.getState().D, lingua))}>
+        <Tasto onClick={() => apri({ tipo: 'condividi' })}>
           {t('scambio.condividi')}
         </Tasto>
         <Tasto onClick={() => campo.current!.click()}>

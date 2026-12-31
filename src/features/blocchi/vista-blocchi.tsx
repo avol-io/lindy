@@ -5,6 +5,7 @@ import { useTesti } from '../../i18n';
 import { tempi } from '../../i18n/testi';
 import { usedIn } from '../../lib/model';
 import { Foglio } from '../prossimo/foglio';
+import { TastoCondividi } from '../scambio/tasto-condividi';
 import { Scegli } from '../sequenze/scegli';
 import { Vagone } from '../sequenze/vagone';
 
@@ -30,6 +31,7 @@ export function VistaBlocchi({ c }: { c: Contesto }) {
         <Tasto className="mini" onClick={() => apri({ tipo: 'dettagli' })}>
           {t('comuni.dettagli')}
         </Tasto>
+        <TastoCondividi className="mini" kind="blocchi" id={c.o.id} />
       </div>
       <div className="treno">
         <article className="vagone">

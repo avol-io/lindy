@@ -99,12 +99,15 @@ function setToken(t: Token | null) {
   }
 }
 
+export async function emailAccount(): Promise<string> {
+  const r = await api(`${ABOUT}?fields=user(emailAddress)`);
+  return (await r.json()).user?.emailAddress ?? '';
+}
 // Con l'email Google non chiede quale account usare.
 async function leggiEmail() {
   if (noto() !== '1') return;
   try {
-    const r = await api(`${ABOUT}?fields=user(emailAddress)`);
-    const email = (await r.json()).user?.emailAddress;
+    const email = await emailAccount();
     if (email && remembered()) ricorda(email);
   } catch {
     /* solo una comodità */
@@ -233,17 +236,59 @@ export async function writeRemote(id: string | null, doc: Doc) {
     return;
   }
   const { app, file } = CANALE.drive;
+  await creaFile(file, { app }, json);
+}
+
+/** Restituisce l'id del file creato. */
+async function creaFile(
+  name: string,
+  appProperties: Record<string, string>,
+  json: string,
+): Promise<string> {
   const cut = 'lindy' + crypto.randomUUID();
   const meta = JSON.stringify({
-    name: file,
+    name,
     mimeType: 'application/json',
-    appProperties: { app },
+    appProperties,
   });
   const part = (s: string) =>
     `--${cut}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${s}\r\n`;
-  await api(`${UPLOAD}?uploadType=multipart`, {
+  const r = await api(`${UPLOAD}?uploadType=multipart&fields=id`, {
     method: 'POST',
     headers: { 'Content-Type': `multipart/related; boundary=${cut}` },
     body: `${part(meta)}${part(json)}--${cut}--`,
   });
+  return (await r.json()).id;
+}
+
+/**
+ * Crea un file nel Drive dell'utente e lo fa leggere a `email`, che Google
+ * avvisa. La proprietà non è `app`: trovaFile() non deve scambiarlo per i dati.
+ */
+export async function creaECondividi(
+  nome: string,
+  dati: unknown,
+  email: string,
+) {
+  const id = await creaFile(
+    nome,
+    { invio: CANALE.drive.app },
+    JSON.stringify(dati, null, 1),
+  );
+  const file = `${API}/${encodeURIComponent(id)}`;
+  try {
+    await api(`${file}/permissions?sendNotificationEmail=true`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'user',
+        role: 'reader',
+        emailAddress: email,
+      }),
+    });
+  } catch (e) {
+    // Meglio nessun file che uno mai arrivato, o arrivato senza saperlo.
+    await api(file, { method: 'DELETE' }).catch(() => undefined);
+    throw e;
+  }
 }

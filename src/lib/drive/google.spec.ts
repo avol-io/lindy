@@ -139,6 +139,60 @@ it('una sincronizzazione fallita non conta come ultima', async () => {
   expect(useApp.getState().ultimaSync).toBeNull();
 });
 
+describe('invio allo sviluppatore', () => {
+  const invia = async (permesso: number) => {
+    const fatte: [string, string, string][] = [];
+    vi.stubGlobal('fetch', async (url: string, o: RequestInit = {}) => {
+      const { pathname } = new URL(url);
+      fatte.push([o.method ?? 'GET', pathname, String(o.body ?? '')]);
+      return pathname.endsWith('/permissions')
+        ? Response.json({}, { status: permesso })
+        : Response.json({ id: 'nuovo' });
+    });
+    await app('production');
+    const { inviaAlloSviluppatore } = await import('./invio');
+    const esito = inviaAlloSviluppatore(
+      seed(),
+      {
+        nick: 'Anna',
+        email: 'anna@example.com',
+        messaggio: 'Ciao',
+        lingua: 'it',
+        consensi: ['ok'],
+      },
+      'dev@example.com',
+    ).then(
+      () => 'inviato',
+      (e: { code: string }) => e.code,
+    );
+    return { esito: await esito, fatte };
+  };
+  it('crea un file a parte e lo condivide in sola lettura', async () => {
+    const { esito, fatte } = await invia(200);
+    expect(esito).toBe('inviato');
+    expect(fatte.map(([m, p]) => [m, p.split('/files')[1]])).toEqual([
+      ['POST', ''],
+      ['POST', '/nuovo/permissions'],
+    ]);
+    // Senza la proprietà `app` non si confonde con i dati dell'utente.
+    expect(fatte[0][2]).toContain('"appProperties":{"invio":"lindy-hop"}');
+    expect(fatte[0][2]).toContain('anna@example.com');
+    expect(JSON.parse(fatte[1][2])).toEqual({
+      type: 'user',
+      role: 'reader',
+      emailAddress: 'dev@example.com',
+    });
+  });
+  it('se la condivisione fallisce elimina il file', async () => {
+    const { esito, fatte } = await invia(403);
+    expect(esito).toBe('http');
+    expect(fatte.at(-1)!.slice(0, 2)).toEqual([
+      'DELETE',
+      '/drive/v3/files/nuovo',
+    ]);
+  });
+});
+
 describe('accesso ricordato', () => {
   /** Google finto: `rispondi` chiude la finestra aperta per ultima. */
   function google() {

@@ -10,10 +10,30 @@ export type Arrivo = '' | 'aperta' | 'chiusa' | 'come partenza';
 export type Posizione = 'libera' | 'aperta' | 'chiusa' | null;
 export type TipoParte = 'aaba' | 'blues' | 'frase';
 
+/** Chi ha creato o modificato un elemento. */
+export interface Autore {
+  /** Codice casuale della persona, o LINDY per i contenuti di base. */
+  cod: string;
+  nick?: string;
+  quando: number;
+}
+/** L'utente. Va su Drive con i dati, mai nei file condivisi. */
+export interface Io {
+  cod: string;
+  nick: string;
+  upd: number;
+  /** Codici creati su altri dispositivi prima di unire i dati: sempre lui. */
+  altri: string[];
+}
 interface Base {
   id: string;
   nome: string;
   upd: number;
+  /**
+   * Dal primo all'ultimo. Vuoto: non si sa. Se manca lo ricava autoriDi():
+   * il formato v4 non lo aveva.
+   */
+  autori?: Autore[];
 }
 export interface Passo extends Base {
   cat: string;
@@ -70,13 +90,15 @@ export interface Sequenza extends Base, Treno {
 }
 /** Il documento salvato: solo ciò che è dell'utente. */
 export interface Doc {
-  v: 4;
+  v: 5;
   passi: Passo[];
   blocchi: Blocco[];
   categorie: Categoria[];
   sequenze: Sequenza[];
   /** Eliminazioni e ripristini: id → quando. */
   tomb: Record<string, number>;
+  /** Manca finché l'utente non modifica o esporta qualcosa. */
+  io?: Io;
 }
 /** Doc con i default aggiunti: lo restituisce resolve(). */
 export interface Db extends Doc {
@@ -129,7 +151,7 @@ export function impostaBase(file: Record<Lingua, unknown>) {
   const leggi = (x: unknown): Doc => {
     const d = sanitize(x);
     return {
-      v: 4,
+      v: 5,
       passi: mai(d.passi),
       blocchi: mai(d.blocchi),
       categorie: mai(d.categorie),
@@ -191,12 +213,31 @@ const int = (x: unknown, min: number, max: number) => {
 };
 const arr = (x: unknown): Ignoto[] => (Array.isArray(x) ? x : []);
 const ok = (o: Ignoto) => o && o.id;
+const testo = (x: unknown) => String(x ?? '').trim();
+const autore = (a: Ignoto): Autore => ({
+  cod: String(a.cod),
+  ...(testo(a.nick) && { nick: testo(a.nick).slice(0, MAX_NICK) }),
+  quando: +a.quando || 0,
+});
 const comune = (o: Ignoto): Base => ({
   id: String(o.id),
   nome: String(o.nome ?? ''),
   upd: +o.upd || 0,
+  ...(Array.isArray(o.autori) && {
+    autori: o.autori.filter((a: Ignoto) => a?.cod).map(autore),
+  }),
 });
-const testo = (x: unknown) => String(x ?? '').trim();
+const chiSono = (x: Ignoto): { io?: Io } =>
+  x?.cod
+    ? {
+        io: {
+          cod: String(x.cod),
+          nick: testo(x.nick).slice(0, MAX_NICK),
+          upd: +x.upd || 0,
+          altri: arr(x.altri).map(String),
+        },
+      }
+    : {};
 /** `dur` e `nota` si salvano solo se ci sono. */
 const voce = (i: Ignoto): Voce => ({
   ref: String(i.ref),
@@ -223,15 +264,16 @@ const nomeFrase = (x: unknown): { nome?: string } => {
 export function sanitize(doc: Ignoto): Doc {
   if (doc?.v === 1) doc = migrate(doc);
   // Da v2 a v3 le frasi possono avere un nome e un Chorus può essere incompleto.
-  // Da v3 a v4 un passo può durare 0 tempi. In entrambi i casi non c'è nulla da cambiare.
+  // Da v3 a v4 un passo può durare 0 tempi. Da v4 a v5 ci sono gli autori.
+  // In tutti i casi non c'è nulla da cambiare.
   if (
     !doc ||
-    ![2, 3, 4].includes(doc.v) ||
+    ![2, 3, 4, 5].includes(doc.v) ||
     !KINDS.every((k) => Array.isArray(doc[k]))
   )
     throw new ErroreFormato('Documento non riconosciuto');
   return {
-    v: 4,
+    v: 5,
     passi: doc.passi.filter(ok).map(passo),
     blocchi: doc.blocchi.filter(ok).map((o: Ignoto) => ({
       ...comune(o),
@@ -289,10 +331,11 @@ export function sanitize(doc: Ignoto): Doc {
     tomb: Object.fromEntries(
       Object.entries(doc.tomb || {}).map(([id, t]) => [id, Number(t) || 0]),
     ),
+    ...chiSono(doc.io),
   };
 }
 
-// v1 → v4. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
+// v1 → v5. Gli id derivano da quelli esistenti e i testi sono sempre in italiano:
 // due dispositivi, anche in lingue diverse, ottengono lo stesso risultato.
 function migrate(doc: Ignoto): Ignoto {
   if (!['passi', 'blocchi', 'sequenze'].every((k) => Array.isArray(doc[k])))
@@ -315,7 +358,7 @@ function migrate(doc: Ignoto): Ignoto {
     items: arr(o.items).map((ref) => ({ ref })),
   }));
   const db = resolve({
-    v: 4,
+    v: 5,
     passi: passi.map(passo),
     blocchi,
     categorie: [],
@@ -339,7 +382,48 @@ function migrate(doc: Ignoto): Ignoto {
       });
     return { ...o, sezioni: [{ id: `${o.id}-s1`, nome: 'Tema', parti }] };
   });
-  return { v: 4, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
+  return { v: 5, passi, blocchi, categorie: [], sequenze, tomb: doc.tomb };
+}
+
+// ---------- Autori ----------
+export const LINDY = 'lindy';
+export const MAX_NICK = 40;
+const MAX_AUTORI = 20;
+
+export const nuovoIo = (): Io => ({
+  cod: crypto.randomUUID(),
+  nick: '',
+  upd: 0,
+  altri: [],
+});
+/** Il codice vuoto è di chi non ne ha ancora uno: l'utente. */
+export const sonoIo = ({ io }: Doc, cod: string) =>
+  !cod || cod === io?.cod || !!io?.altri.includes(cod);
+
+/** È nella configurazione di base, o ci è nato e non è mai stato modificato. */
+const natoInBase = (kind: Tipo, o: Base) =>
+  !o.upd || (baseIn('it')[kind] as Base[]).some((x) => x.id === o.id);
+
+export function autoriDi(doc: Doc, kind: Tipo, o: Base): Autore[] {
+  if (o.autori) return o.autori;
+  const io = { cod: doc.io?.cod ?? '', quando: o.upd };
+  if (!natoInBase(kind, o)) return [io];
+  const lindy = { cod: LINDY, quando: 0 };
+  return o.upd ? [lindy, io] : [lindy];
+}
+/** Gli autori di un elemento letto da un file: quelli assenti non sono l'utente. */
+export const autoriNelFile = (kind: Tipo, o: Base): Autore[] =>
+  o.autori ?? (natoInBase(kind, o) ? [{ cod: LINDY, quando: 0 }] : []);
+
+/** L'utente in fondo alla catena. Se c'è già cambia solo la data. */
+export function conMe(doc: Doc, autori: Autore[], quando: number): Autore[] {
+  const ultimo = autori.at(-1);
+  const prima =
+    ultimo && sonoIo(doc, ultimo.cod) ? autori.slice(0, -1) : autori;
+  const tutti = [...prima, { cod: doc.io?.cod ?? '', quando }];
+  return tutti.length > MAX_AUTORI
+    ? [tutti[0], ...tutti.slice(1 - MAX_AUTORI)]
+    : tutti;
 }
 
 // ---------- Unione ----------
@@ -354,8 +438,22 @@ const canon = (v: unknown): unknown =>
         )
       : v;
 export const text = (o: unknown) => JSON.stringify(canon(o));
+/** Ciò che conta nel confronto: né la data né gli autori. */
+export const contenuto = (o: Base) => text({ ...o, upd: 0, autori: undefined });
 const newer = (x: Base, y: Base) =>
   x.upd > y.upd || (x.upd === y.upd && text(x) > text(y));
+
+// Due dispositivi usati prima di collegare Drive hanno codici diversi: resta il
+// minore, così il risultato è lo stesso ovunque.
+function unisciIo(a?: Io, b?: Io): Io | undefined {
+  if (!a || !b) return a ?? b;
+  const [cod] = [a.cod, b.cod].sort();
+  const { nick, upd } =
+    a.upd > b.upd || (a.upd === b.upd && a.nick > b.nick) ? a : b;
+  const altri = new Set([a.cod, b.cod, ...a.altri, ...b.altri]);
+  altri.delete(cod);
+  return { cod, nick, upd, altri: [...altri].sort() };
+}
 
 // Per ogni elemento vince la modifica più recente, eliminazioni e ripristini compresi.
 export function merge(a: Doc, b: Doc): Doc {
@@ -370,8 +468,10 @@ export function merge(a: Doc, b: Doc): Doc {
     }
     return [...m.values()].filter((o) => !(tomb[o.id] >= o.upd));
   };
+  const io = unisciIo(a.io, b.io);
   return {
-    v: 4,
+    v: 5,
+    ...(io && { io }),
     tomb,
     passi: unisci(a.passi, b.passi),
     blocchi: unisci(a.blocchi, b.blocchi),

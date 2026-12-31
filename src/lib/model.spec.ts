@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {
+  autoriDi,
+  conMe,
   seed,
   merge,
   same,
@@ -235,7 +237,14 @@ it('la nota resta nel blocco e non diventa un passo', () => {
   });
   assert.deepEqual(sanitize(JSON.parse(JSON.stringify(d))), d);
   assert.ok(same(merge(d, seed()), merge(seed(), d)));
-  assert.deepEqual(sanitize(esporta(d, 'it')).blocchi, d.blocchi);
+  assert.deepEqual(
+    esporta(d, 'it').blocchi.map(
+      (b) =>
+        sanitize({ ...seed(), blocchi: [{ ...b, autori: undefined }] })
+          .blocchi[0],
+    ),
+    d.blocchi,
+  );
   const db = resolve(d);
   assert.ok(!db.passi.some((p) => p.id === NOTA));
   assert.equal(durOf(db, { ref: 'BN' }), 8);
@@ -254,4 +263,56 @@ it('un segnaposto cambia posizione solo se lo dice, senza "da precisare"', () =>
   // Con la sola partenza è un controllo.
   assert.deepEqual(chain(db, ['P1', 'MA', 'P2']), ['ok', 'ok', 'ok']);
   assert.deepEqual(chain(db, ['MC', 'MA']), ['ok', 'bad']);
+});
+
+describe('autori e formato v5', () => {
+  it('da v4 cambia solo la versione, uguale in ogni lingua', () => {
+    const d = { ...seed('it'), v: 4 };
+    const n = sanitize(d);
+    expect(n).toEqual({ ...d, v: 5 });
+    expect(JSON.stringify(n)).not.toMatch(/autori|"io"/);
+  });
+  it('chi non è scritto si ricava: base, utente o entrambi', () => {
+    const d = { ...seed(), io: { cod: 'me', nick: '', upd: 0, altri: [] } };
+    const cod = (o: { id: string; nome: string; upd: number }) =>
+      autoriDi(d, 'passi', o).map((a) => a.cod);
+    expect(cod({ id: 'P1', nome: '', upd: 0 })).toEqual(['lindy']);
+    expect(cod({ id: 'P1', nome: '', upd: 9 })).toEqual(['lindy', 'me']);
+    expect(cod({ id: 'Pmio', nome: '', upd: 9 })).toEqual(['me']);
+    const ignoto = { id: 'Px', nome: '', upd: 9, autori: [] };
+    expect(autoriDi(d, 'passi', ignoto)).toEqual([]);
+  });
+  it('la catena non ripete l’utente e tiene sempre il primo', () => {
+    const d = { ...seed(), io: { cod: 'me', nick: '', upd: 0, altri: ['x'] } };
+    expect(conMe(d, [{ cod: 'x', quando: 1 }], 5)).toEqual([
+      { cod: 'me', quando: 5 },
+    ]);
+    const lunga = Array.from({ length: 20 }, (_, i) => ({
+      cod: `a${i}`,
+      quando: i,
+    }));
+    const n = conMe(d, lunga, 99);
+    expect(n).toHaveLength(20);
+    expect([n[0].cod, n[1].cod, n[19].cod]).toEqual(['a0', 'a2', 'me']);
+  });
+  it('due dispositivi concordano su chi è l’utente', () => {
+    const a = {
+      ...seed(),
+      io: { cod: 'b', nick: 'Vecchio', upd: 1, altri: [] },
+    };
+    const b = {
+      ...seed(),
+      io: { cod: 'a', nick: 'Nuovo', upd: 0, altri: ['c'] },
+    };
+    b.io.upd = 2;
+    const m = merge(a, b);
+    expect(m.io).toEqual({
+      cod: 'a',
+      nick: 'Nuovo',
+      upd: 2,
+      altri: ['b', 'c'],
+    });
+    expect(same(m, merge(b, a))).toBe(true);
+    expect(same(m, sanitize(JSON.parse(JSON.stringify(m))))).toBe(true);
+  });
 });

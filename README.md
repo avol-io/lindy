@@ -25,7 +25,8 @@ In locale si usa il canale beta, che su Drive ha un file separato.
 - Un passo con durata 0 è un **segnaposto**: fa da promemoria o cambia la posizione. **+ Nota**, in Prossimo, scrive un appunto che resta solo in quella sequenza o in quel blocco.
 - **Ripasso** mostra la sequenza a caratteri grandi e tiene acceso lo schermo.
 - Da **⚙** scegli lingua (italiano o inglese) e tema (chiaro o scuro), e trovi le **Novità** e la versione in uso.
-- Da **⚙ › Condividi** scarichi un file con tutti i tuoi passi, blocchi e sequenze. Con **⚙ › Carica file** ne unisci uno: prima vedi che cosa si aggiunge e che cosa sostituisce i tuoi, e scegli elemento per elemento. Un file non elimina mai nulla.
+- **Condividi**, accanto a ogni sequenza, blocco e passo, crea un file con quell'elemento e tutto ciò che gli serve. Da **⚙ › Condividi** scegli più elementi, o tutto. Puoi firmarti con un nick: chi riceve il file lo vede come autore.
+- Con **⚙ › Carica file** unisci un file ai tuoi dati: prima vedi che cosa si aggiunge. Se un elemento c'è già, con lo stesso `id` o lo stesso nome, scegli se tenere il tuo, sostituirlo o duplicarlo. Un file non elimina mai nulla che non hai scelto di sostituire.
 - Per installarla tocca **Installa** nel menu in basso: spiega come fare su iPhone, Android e computer. Il pulsante sparisce nell'app installata. Dopo la prima apertura funziona anche senza rete; l'accesso a Drive richiede la connessione.
 
 ## Collegare Google Drive
@@ -50,6 +51,15 @@ Senza questo passaggio l'app funziona, ma i dati restano nel browser.
 - Se modifichi da due dispositivi, per ogni passo, blocco o sequenza vale la modifica più recente.
 - L'accesso a Google dura circa un'ora e resta valido anche chiudendo l'app. Quando scade si rinnova al primo tocco: la finestra di Google può comparire per un attimo, e chiede di accedere solo se sei uscito dal tuo account. Se non riesce, usa **Riprova**; intanto le modifiche restano sul dispositivo. **Esci** fa dimenticare l'accesso.
 - Chiunque apra il sito vede solo l'app vuota con i passi di esempio: i tuoi dati sono nel tuo Drive.
+
+## Ricevere gli invii degli utenti
+
+**Invia allo sviluppatore** crea un file nel Drive dell'utente e lo condivide in lettura con l'indirizzo scritto in `src/lib/drive/invio.ts`. Finché `SVILUPPATORE` è vuoto il pulsante non compare.
+
+1. Crea la casella e controlla di potervi accedere. Mai pubblicare un indirizzo che non esiste ancora: chi lo registra riceverebbe nick ed email degli utenti.
+2. Scrivila in `SVILUPPATORE`, aggiungi la voce in `whats-new.json` e prova l'invio dalla beta con un secondo account.
+3. I file arrivano in **Condivisi con me** e si aprono con **Carica file**. Messaggio, email e consensi si leggono aprendo il file con un editor, alla voce `invio`.
+4. Elimina file ed email entro 12 mesi, come promette `privacy.html`. Per ciò che pubblichi conserva il consenso e lascia il nick tra gli `autori` in `public/base/`: la licenza CC BY 4.0 chiede di citarlo.
 
 ## Cambiare la configurazione di base
 

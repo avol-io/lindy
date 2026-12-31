@@ -136,14 +136,20 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       const pezzi = p.locator('.pezzo:not(.segue)');
       const prima = await pezzi.count();
       await bottone(p, 'Impostazioni').click();
+      await p
+        .getByRole('dialog')
+        .getByText('Condividi', { exact: true })
+        .click();
+      await p.screenshot({ path: `e2e/.risultati/condividi-${canale}.png` });
       const [scaricato] = await Promise.all([
         p.waitForEvent('download'),
-        bottone(p, 'Condividi').click(),
+        bottone(p, 'Scarica file').click(),
       ]);
       expect(scaricato.suggestedFilename()).toMatch(
         /^Lindy (Hop|Beta) - \d{4}-\d\d-\d\d\.json$/,
       );
       const file = await scaricato.path();
+      await bottone(p, 'Impostazioni').click();
       const carica = async () => {
         const [scelta] = await Promise.all([
           p.waitForEvent('filechooser'),
@@ -161,7 +167,7 @@ for (const [canale, [v1, v2]] of Object.entries(VERSIONI)) {
       await expect(pezzi).toHaveCount(prima + 1);
       await bottone(p, 'Impostazioni').click();
       await carica();
-      await expect(d.getByLabel('Sequenza lezione')).toBeChecked();
+      await expect(d.getByLabel('Sequenza lezione')).toHaveValue('file');
       await p.screenshot({ path: `e2e/.risultati/anteprima-${canale}.png` });
       await bottone(p, 'Unisci (1)').click();
       await expect(d).toHaveCount(0);

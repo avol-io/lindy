@@ -13,6 +13,9 @@ import {
   writeRemote,
 } from '../lib/drive/google';
 import {
+  autoriDi,
+  conMe,
+  contenuto,
   dataDopo,
   durOf,
   frasiDi,
@@ -20,6 +23,7 @@ import {
   newId,
   newParte,
   NOTA,
+  nuovoIo,
   resolve,
   same,
   sanitize,
@@ -40,7 +44,12 @@ import {
 } from '../lib/model';
 import { segnala, useNonSalvato } from '../lib/non-salvato';
 import '../lib/preferenze';
-import { applica, type Voce } from '../lib/scambio';
+import {
+  applica,
+  chiaveDi,
+  conRiferimenti,
+  type VoceScelta,
+} from '../lib/scambio';
 import * as T from '../lib/timeline';
 
 export const VISTE = ['sequenze', 'blocchi', 'passi', 'novita'] as const;
@@ -69,7 +78,9 @@ export type Finestra =
   /** Senza `id` è una nota nuova. */
   | { tipo: 'nota'; id: string | null }
   | { tipo: 'passo'; id: string | null }
-  | { tipo: 'anteprima'; file: Doc };
+  | { tipo: 'anteprima'; file: Doc }
+  /** Chiavi degli elementi scelti. Senza, si parte da tutto. */
+  | { tipo: 'condividi' | 'invia'; scelti?: string[] };
 
 /** Una sequenza o un blocco com'era. */
 interface Versione {
@@ -119,7 +130,7 @@ function readLocal(): Pick<Stato, 'D' | 'pending'> {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (s) {
       copiaV1(s.doc, 'dispositivo');
-      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v !== 4 };
+      return { D: sanitize(s.doc), pending: !!s.pending || s.doc.v !== 5 };
     }
   } catch {
     /* illeggibile: si riparte dall'esempio */
@@ -291,9 +302,22 @@ function changed() {
   timer = setTimeout(() => void sync(), 1200);
 }
 const ora = (kind: Tipo, id: string) => dataDopo(get().D, kind, id, Date.now());
-function salva<K extends Tipo>(kind: K, o: Omit<Elementi[K], 'upd'>) {
-  const { D } = get();
-  const n = { ...o, upd: ora(kind, o.id) } as Elementi[K];
+const conIo = (D: Doc): Doc => (D.io ? D : { ...D, io: nuovoIo() });
+/** `comEra`: si rimette una versione di prima, con i suoi autori. */
+function salva<K extends Tipo>(
+  kind: K,
+  o: Omit<Elementi[K], 'upd'>,
+  comEra = false,
+) {
+  const D = conIo(get().D);
+  const upd = ora(kind, o.id);
+  const n = { ...o, upd } as Elementi[K];
+  const attuale = (db()[kind] as Elementi[K][]).find((x) => x.id === o.id);
+  if (!comEra) {
+    const autori = attuale ? autoriDi(D, kind, attuale) : (o.autori ?? []);
+    const uguale = attuale && contenuto(attuale) === contenuto(n);
+    n.autori = uguale ? autori : conMe(D, autori, upd);
+  }
   const lista = D[kind] as Elementi[K][];
   const nuova = lista.some((x) => x.id === o.id)
     ? lista.map((x) => (x.id === o.id ? n : x))
@@ -328,7 +352,9 @@ function torna(da: 'undo' | 'redo', a: 'undo' | 'redo') {
     [a]: [...s[a], { id: o.id, prima: o }].slice(-50),
   };
   nulla();
-  salva(s.view as Apribile, s[da][i].prima);
+  const kind = s.view as Apribile;
+  const { prima } = s[da][i];
+  salva(kind, { ...prima, autori: autoriDi(s.D, kind, prima) }, true);
   set(pile); // dopo: salva() svuota "Ripeti"
 }
 
@@ -560,7 +586,8 @@ export const elementi = {
     const kind = get().view as Apribile;
     const id = newId(kind);
     const nome = i18n.t('sequenze.copia', { nome: o.nome });
-    salva(kind, { ...structuredClone(o), id, nome });
+    const autori = autoriDi(get().D, kind, o);
+    salva(kind, { ...structuredClone(o), id, nome, autori });
     mostraNuovo(kind, id);
     chiudi();
   },
@@ -615,22 +642,55 @@ export function usoDi(id: string): string {
 }
 
 // ---------- File caricato ----------
-export function unisciFile(voci: Voce[]) {
-  const { D, undo } = get();
+export function unisciFile(voci: VoceScelta[]) {
+  const s = get();
+  const D = conIo(s.D);
+  const { doc, sostituiti } = applica(D, voci, Date.now(), linguaAttuale());
+  // Le versioni di "Annulla" e ciò che è aperto seguono gli id nuovi.
+  const segui = (kind: Apribile, x: Sequenza | Blocco): Versione => {
+    const id = sostituiti.get(chiaveDi(kind, x.id)) ?? x.id;
+    const autori = autoriDi(D, kind, x);
+    return {
+      id,
+      prima: { ...conRiferimenti(kind, x, sostituiti), id, autori },
+    };
+  };
+  const tipo = (x: Sequenza | Blocco) =>
+    'sezioni' in x ? 'sequenze' : 'blocchi';
+  const pila = (l: Versione[]) => l.map((u) => segui(tipo(u.prima), u.prima));
   // "Annulla ultima modifica" riporta le sequenze e i blocchi sostituiti.
-  const prima = voci.flatMap(({ kind, id }) =>
-    kind === 'sequenze' || kind === 'blocchi'
-      ? (D[kind] as (Sequenza | Blocco)[]).filter((x) => x.id === id)
+  const prima = voci.flatMap(({ kind, mio, esito, scelta }) =>
+    (kind === 'sequenze' || kind === 'blocchi') &&
+    mio &&
+    esito === 'diverso' &&
+    scelta === 'file'
+      ? [segui(kind, mio as Sequenza | Blocco)]
       : [],
   );
+  const aperti = (kind: Apribile) => {
+    const id = s.cur[kind];
+    return id && (sostituiti.get(chiaveDi(kind, id)) ?? id);
+  };
   set({
-    D: applica(D, voci, Date.now()),
-    redo: get().redo.filter((u) => !voci.some((v) => v.id === u.id)),
-    undo: [...undo, ...prima.map((x) => ({ id: x.id, prima: x }))].slice(-50),
+    D: doc,
+    cur: { sequenze: aperti('sequenze'), blocchi: aperti('blocchi') },
+    redo: pila(s.redo).filter((u) => !prima.some((p) => p.id === u.id)),
+    undo: [...pila(s.undo), ...prima].slice(-50),
   });
   nulla();
   changed();
   chiudi();
+}
+
+// ---------- Condividi ----------
+/** Il nick che firma ciò che si condivide. Crea il codice, se manca. */
+export function impostaNick(nick: string) {
+  const { D } = get();
+  if (D.io && D.io.nick === nick) return;
+  const { io } = conIo(D);
+  const upd = Math.max(Date.now(), io!.upd + 1);
+  set({ D: { ...D, io: { ...io!, nick, upd } } });
+  changed();
 }
 
 // ---------- Google Drive ----------
@@ -695,6 +755,13 @@ function collega() {
   }, fail);
 }
 export const drive = {
+  /** Da un tocco. Si risolve quando l'accesso è pronto. */
+  async accedi() {
+    if (connected()) return;
+    await connect();
+    set({ note: null });
+    void sync();
+  },
   collegaOEsci() {
     if (connected()) {
       disconnect();

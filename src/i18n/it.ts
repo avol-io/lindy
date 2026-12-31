@@ -312,19 +312,77 @@ export const it = {
     condividi: 'Condividi',
     carica: 'Carica file',
     aiuto:
-      'Condividi scarica un file con passi, blocchi e sequenze. Carica file ti mostra che cosa cambia prima di unirlo ai tuoi.',
+      'Condividi crea un file con i passi, i blocchi e le sequenze che scegli. Carica file ti mostra che cosa cambia prima di unirlo ai tuoi.',
     errore: 'Questo file non è di Sequenze Lindy Hop o non è leggibile.',
     titolo: 'Unisci un file',
     riepilogo:
       'Nuovi: {{nuovi}} · Diversi dai tuoi: {{diversi}} · Già uguali: {{uguali}}',
     tuttoUguale: 'Hai già tutto quello che c’è in questo file.',
     nuovi: 'Si aggiungono',
-    diversi: 'Sostituiscono i tuoi',
-    sovrascrivi: 'Sovrascrivi tutti',
+    diversi: 'Conflitti con i tuoi',
+    aiutoScelte:
+      'Se duplichi, quello del file si aggiunge con un altro nome e il tuo non cambia.',
+    perTutti: 'Per tutti i conflitti',
+    casoPerCaso: 'Caso per caso',
+    scelte: {
+      mio: 'Tieni il mio',
+      file: 'Sostituisci',
+      duplica: 'Duplica',
+    },
+    stessoNome: 'Ha lo stesso nome di uno dei tuoi.',
+    altraVersione: 'È un’altra versione dello stesso elemento.',
+    nelFile: 'Nel file',
+    ilTuo: 'Il tuo',
     serveA: 'serve a {{nome}}',
     orDetto: 'da te si chiama {{nome}}',
     unisci: 'Unisci ({{n}})',
     annulla: 'Annulla',
+  },
+  autori: {
+    titolo: 'Autore',
+    tu: 'Tu',
+    senzaNome: 'Senza nome',
+    ignoto: 'Sconosciuto',
+    tutti: 'Mostra tutti gli autori',
+  },
+  condividi: {
+    titolo: 'Condividi',
+    aiuto:
+      'Scegli che cosa mettere nel file. Ciò che serve a una sequenza o a un blocco si aggiunge da solo.',
+    tutto: 'Tutto',
+    include: 'Include anche: {{nomi}}',
+    nick: 'Il tuo nick (facoltativo)',
+    tuoNick: 'Il tuo nick',
+    aiutoNick:
+      'Chi riceve il file lo vede come autore di ciò che hai creato o modificato.',
+    scarica: 'Scarica file',
+    invia: 'Invia allo sviluppatore',
+    primaSalva: 'Prima salva le modifiche.',
+  },
+  invia: {
+    titolo: 'Invia allo sviluppatore',
+    intro:
+      'Proponi questi elementi per l’app. Si crea un file nel tuo Google Drive, condiviso in sola lettura con lo sviluppatore, che riceve anche il tuo nick e la tua email. Brano e note delle sequenze sono compresi.',
+    accountGoogle: 'Account Google',
+    serveGoogle:
+      'Per inviare serve un account Google. Se lo colleghi, l’app salva anche i tuoi dati nel tuo Drive.',
+    account: 'Controlla l’account Google e invia di nuovo.',
+    nick: 'Il tuo nick',
+    messaggio: 'Messaggio (facoltativo)',
+    altrui:
+      'Contengono il lavoro di altre persone: {{nomi}}. Inviali solo se hai il loro permesso.',
+    consensi: 'Consensi',
+    liberatoria:
+      'I testi sono miei, o ho il permesso di chi li ha scritti. Li pubblico con licenza Creative Commons Attribuzione 4.0 (CC BY 4.0): chiunque può usarli, modificarli, tradurli e distribuirli, anche in questa app, indicando il mio nick. La licenza non si può revocare.',
+    privacy:
+      'Ho letto l’informativa sulla privacy e acconsento a inviare allo sviluppatore il mio nick, la mia email e il contenuto del file.',
+    eta: 'Ho almeno 14 anni.',
+    leggiLicenza: 'Leggi la licenza CC BY 4.0',
+    invia: 'Invia',
+    inCorso: 'Invio…',
+    fatto: 'Inviato',
+    grazie:
+      'Grazie! Lo sviluppatore riceve un avviso da Google. Il file resta nel tuo Drive: se lo elimini, lo sviluppatore non può più aprirlo.',
   },
   avvio: {
     errore: 'Non riesco a caricare l’app. Controlla la connessione.',
